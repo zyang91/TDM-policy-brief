@@ -1,0 +1,7 @@
+# Design spec kept local, not published
+design.md
+
+# Local tooling
+.claude/
+.hallmark/
+.DS_Store
