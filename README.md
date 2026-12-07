@@ -40,7 +40,7 @@ including a GitHub Pages project sub-path.
 site/
   public/
     data/        TransMilenio open-data GeoJSON layers + provenance README
-    images/      Wikimedia Commons photos (attributed in the page and bibliography)
+    images/      Field photographs and generated illustrations (credited on the page)
   src/
     data/
       sources.ts   Bibliography with per-source verification status
@@ -100,7 +100,7 @@ Chart colours (`--chart-public`, `--chart-private`, `--chart-savings` in `tokens
 - Charts have text alternatives (`aria-describedby` / `role="img"` labels); every figure has units, period, source and a
   "Reading" interpretation; source notes are collapsible.
 - `prefers-reduced-motion` disables reveal animations, map fly-to and smooth scrolling.
-- The map fills the viewport behind the desktop story panels. On mobile it pins above the text. Scroll or use the six scene buttons to change the camera and visible layers.
+- The map fills the viewport behind the desktop story panels. On mobile it pins above the text. Scroll or use the six scene buttons to change the camera and visible layers. Manual zoom is disabled.
 - "Print brief" uses native printing; print CSS hides navigation and expands collapsible notes and all recommendations,
   stages and timeline years.
 - The interactive map needs WebGL. The bundled transit geometries can render without the CARTO basemap. The story text remains available if WebGL is unavailable. The map chunk (~300 kB gzipped) is lazy-loaded.
@@ -110,6 +110,7 @@ Chart colours (`--chart-public`, `--chart-private`, `--chart-savings` in `tokens
 Hero photo: Mario Roberto Durán Ortiz, *Ave. Caracas TransMilenio BOG 03 2018 8592.jpg*, Wikimedia Commons, CC BY-SA 4.0.
 Emery Go-Round photo: Pi.1415926535, Wikimedia Commons, CC BY-SA 3.0.
 Opening photographs: [Peter Angritt, Calle 26, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_TransMilenio_Calle_26.JPG) and [Mussi Katz, TransMiCable, CC0](https://commons.wikimedia.org/wiki/File:Bogota_(52427948424).jpg).
+Informal transport photograph: Laura Valentina Penagos-Ávila, Brisas del Volador, 17 July 2021, [Villar-Uribe et al., Territorios, figure 15](https://revistas.urosario.edu.co/index.php/territorios/article/view/12405), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 Map data: TransMilenio S.A. open data. Basemap © OpenStreetMap contributors, © CARTO.
 
 ## Design system

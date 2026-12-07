@@ -121,6 +121,7 @@ export function Section({
 export function Figure({
   label,
   title,
+  visual,
   children,
   takeaway,
   note,
@@ -129,6 +130,7 @@ export function Figure({
 }: {
   label?: string
   title: string
+  visual: ReactNode
   children: ReactNode
   takeaway: ReactNode
   note: ReactNode
@@ -136,7 +138,7 @@ export function Figure({
   id: string
 }) {
   return (
-    <figure className="m-0 pt-5" aria-describedby={desc ? `${id}-desc` : undefined}>
+    <figure className="reading-spread spread-figure" aria-describedby={desc ? `${id}-desc` : undefined}>
       <h3 id={`${id}-title`} className="text-title">
         {label && <span className="font-sans text-[0.8em] font-semibold text-muted">{label}. </span>}
         {title}
@@ -146,9 +148,12 @@ export function Figure({
           {desc}
         </p>
       )}
-      <div className="mt-6">{children}</div>
-      <figcaption className="mt-6 max-w-[68ch] text-[1.0625rem] leading-snug font-medium text-ink">{takeaway}</figcaption>
-      <SourceNote>{note}</SourceNote>
+      <div>{visual}</div>
+      <figcaption className="spread-copy">
+        <p className="spread-takeaway">{takeaway}</p>
+        {children}
+        <SourceNote>{note}</SourceNote>
+      </figcaption>
     </figure>
   )
 }

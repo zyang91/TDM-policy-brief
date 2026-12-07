@@ -1,3 +1,5 @@
+import { Cite } from './ui'
+
 const photos = [
   {
     image: 'calle26.jpg',
@@ -35,6 +37,22 @@ export function FieldPhotos() {
           </figcaption>
         </figure>
       ))}
+      <section className="reading-spread field-informal" aria-labelledby="informal-photo-title">
+        <figure>
+          <img src={`${import.meta.env.BASE_URL}images/informal-brisas.png`} width={536} height={444}
+            alt="A red informal passenger van carries bicycles on its roof in Brisas del Volador, Bogotá."
+            loading="lazy" decoding="async" />
+          <figcaption>
+            <strong>Brisas del Volador, Ciudad Bolívar, 17 July 2021</strong>
+            <span>Laura Valentina Penagos-Ávila, <a className="link" href="https://revistas.urosario.edu.co/index.php/territorios/article/view/12405">Territorios, figure 15</a>
+              {' · '}<a className="link" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></span>
+          </figcaption>
+        </figure>
+        <div className="spread-copy">
+          <h2 id="informal-photo-title">Informal transport in Ciudad Bolívar</h2>
+          <p className="prose-brief">An informal passenger van carries bicycles uphill in Brisas del Volador. The field study documents how residents combine cycling and shared rides on steep streets <Cite id="villar2024" />.</p>
+        </div>
+      </section>
     </div>
   )
 }
