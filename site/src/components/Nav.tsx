@@ -1,16 +1,19 @@
-import { Menu, Printer, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, Printer } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { chapters } from '../data/content'
 
 /**
- * Running head: wordmark, chapter folios, print. Persistent chrome that also
- * carries the chapter number, so chapter heads need no kicker above them.
+ * Running head: the wordmark, where the reader is ("Chapter 4 of 10, Evidence"),
+ * previous/next, and a Contents menu that names every chapter. A thin bar
+ * under it shows reading progress.
  */
 export function Nav() {
   const [progress, setProgress] = useState(0)
   const [active, setActive] = useState<string>('introduction')
   const [open, setOpen] = useState(false)
   const [pastHero, setPastHero] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const onScroll = () => {
@@ -33,7 +36,30 @@ export function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const activeChapter = chapters.find((c) => c.id === active)
+  // Close the contents menu on Escape or a click outside it
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        buttonRef.current?.focus()
+      }
+    }
+    const onClick = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node) && !buttonRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onClick)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onClick)
+    }
+  }, [open])
+
+  const index = chapters.findIndex((c) => c.id === active)
+  const current = chapters[index]
+  const prev = chapters[index - 1]
+  const next = chapters[index + 1]
   const solid = pastHero || open
 
   return (
@@ -45,85 +71,88 @@ export function Nav() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:bg-paper focus:px-3 focus:py-2 focus:text-ink">
         Skip to content
       </a>
-      <div className="container flex h-16 items-center gap-6">
+      <div className="container flex h-16 items-center gap-4 md:gap-8">
         <a href="#introduction" aria-label="Bogotá TDM policy brief, back to the start" className="shrink-0 font-serif text-[1.1875rem] font-medium tracking-[-0.01em]">
           Bogotá TDM brief
         </a>
 
-        <nav aria-label="Chapters" className="ml-auto hidden xl:block">
-          <ol className="flex items-center text-[0.9375rem]">
-            {chapters.map((c) => {
-              const on = active === c.id
-              return (
-                <li key={c.id}>
-                  <a
-                    href={`#${c.id}`}
-                    title={c.short}
-                    aria-current={on ? 'true' : undefined}
-                    className={`relative block px-2 py-2 whitespace-nowrap transition-opacity duration-200 ${on ? '' : 'opacity-70 hover:opacity-100'}`}
-                  >
-                    <span className="tabular">{c.n}</span>
-                    <span className="sr-only min-[1500px]:not-sr-only min-[1500px]:ml-1.5">{c.short}</span>
-                    {on && (
-                      <span aria-hidden className="ml-1.5 min-[1500px]:hidden">
-                        {c.short}
-                      </span>
-                    )}
-                    {on && <span aria-hidden className={`absolute inset-x-2 -bottom-px h-0.5 ${solid ? 'bg-accent' : 'bg-seal'}`} />}
-                  </a>
-                </li>
-              )
-            })}
-          </ol>
-        </nav>
+        {/* Where the reader is */}
+        <p className={`hidden min-w-0 items-baseline gap-2 truncate text-[0.9375rem] md:flex ${pastHero ? '' : 'invisible'}`} aria-live="polite">
+          <span className="shrink-0 opacity-70">
+            Chapter {current.n} of {chapters.length}
+          </span>
+          <span className="truncate font-semibold">{current.short}</span>
+        </p>
 
-        <span className="ml-auto truncate text-[0.9375rem] xl:hidden" aria-live="polite">
-          {activeChapter && pastHero ? `${activeChapter.n}  ${activeChapter.short}` : ''}
-        </span>
+        <div className="ml-auto flex items-center gap-1 md:gap-2">
+          <a
+            href={prev ? `#${prev.id}` : undefined}
+            aria-label={prev ? `Previous chapter: ${prev.short}` : 'No previous chapter'}
+            aria-disabled={!prev}
+            className={`hidden size-10 items-center justify-center rounded-[2px] md:inline-flex ${prev ? 'hover:bg-ink/5' : 'pointer-events-none opacity-30'}`}
+          >
+            <ChevronLeft aria-hidden className="size-5" />
+          </a>
+          <a
+            href={next ? `#${next.id}` : undefined}
+            aria-label={next ? `Next chapter: ${next.short}` : 'No next chapter'}
+            aria-disabled={!next}
+            className={`hidden size-10 items-center justify-center rounded-[2px] md:inline-flex ${next ? 'hover:bg-ink/5' : 'pointer-events-none opacity-30'}`}
+          >
+            <ChevronRight aria-hidden className="size-5" />
+          </a>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="hidden shrink-0 items-center gap-2 py-2 text-[0.9375rem] whitespace-nowrap opacity-80 hover:opacity-100 md:inline-flex"
-        >
-          <Printer aria-hidden className="size-4" /> Print
-        </button>
+          <button
+            ref={buttonRef}
+            type="button"
+            aria-expanded={open}
+            aria-controls="contents-menu"
+            onClick={() => setOpen((o) => !o)}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-[2px] border px-3 text-[0.9375rem] font-medium whitespace-nowrap ${
+              solid ? 'border-rule hover:border-ink' : 'border-field-ink/40 hover:border-field-ink'
+            }`}
+          >
+            Contents
+            <ChevronDown aria-hidden className={`size-4 ${open ? 'rotate-180' : ''}`} />
+          </button>
 
-        <button
-          type="button"
-          className="-mr-2 inline-flex size-11 items-center justify-center xl:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          aria-label={open ? 'Close chapter menu' : 'Open chapter menu'}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            aria-label="Print or save as PDF"
+            className="hidden min-h-10 items-center gap-2 px-2 text-[0.9375rem] whitespace-nowrap opacity-80 hover:opacity-100 md:inline-flex"
+          >
+            <Printer aria-hidden className="size-4" /> Print
+          </button>
+        </div>
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Chapters" className="border-t border-rule bg-paper xl:hidden">
-          <ol className="container grid py-3 sm:grid-cols-2 sm:gap-x-8">
-            {chapters.map((c) => (
-              <li key={c.id} className="border-b border-rule last:border-b-0">
-                <a
-                  href={`#${c.id}`}
-                  onClick={() => setOpen(false)}
-                  aria-current={active === c.id ? 'true' : undefined}
-                  className={`flex gap-4 py-3 text-base ${active === c.id ? 'font-semibold text-accent' : ''}`}
-                >
-                  <span className="tabular w-5 text-muted">{c.n}</span>
-                  {c.short}
-                </a>
-              </li>
-            ))}
-          </ol>
-          <div className="container pb-4">
-            <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 text-base text-accent">
+        <div ref={menuRef} id="contents-menu" className="border-t border-rule bg-paper text-ink shadow-[0_8px_24px_var(--color-shadow)]">
+          <nav aria-label="Chapters" className="container py-6">
+            <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
+              {chapters.map((c) => {
+                const on = active === c.id
+                return (
+                  <li key={c.id} className="border-t border-rule">
+                    <a
+                      href={`#${c.id}`}
+                      onClick={() => setOpen(false)}
+                      aria-current={on ? 'true' : undefined}
+                      className={`flex gap-3 py-3 leading-snug hover:text-accent ${on ? 'font-semibold text-accent' : ''}`}
+                    >
+                      <span className="tabular w-5 shrink-0 text-muted">{c.n}</span>
+                      {c.short}
+                    </a>
+                  </li>
+                )
+              })}
+            </ol>
+            <button type="button" onClick={() => window.print()} className="mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] text-accent md:hidden">
               <Printer aria-hidden className="size-4" /> Print or save as PDF
             </button>
-          </div>
-        </nav>
+          </nav>
+        </div>
       )}
 
       <div
