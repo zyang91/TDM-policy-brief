@@ -17,18 +17,18 @@ export function Cite({ id, loc, paren = true }: { id: string; loc?: string; pare
 }
 
 const statusStyle: Record<Status, string> = {
-  existing: 'border-rule-strong text-field',
-  outcome: 'border-evidence text-evidence',
-  research: 'border-accent text-accent',
-  target: 'border-muted text-ink-2',
-  proposed: 'border-seal bg-seal-soft text-seal-ink',
-  hypothetical: 'border-dashed border-seal-ink text-seal-ink',
+  existing: 'text-field',
+  outcome: 'text-evidence',
+  research: 'text-accent',
+  target: 'text-ink-2',
+  proposed: 'text-seal-ink',
+  hypothetical: 'text-seal-ink',
 }
 
 /** Quiet sentence-case label stating the evidentiary status of a claim. */
 export function StatusTag({ s, className = '' }: { s: Status; className?: string }) {
   return (
-    <span className={`inline-flex items-center rounded-[2px] border px-1.5 py-px text-[0.8125rem] leading-snug font-medium whitespace-nowrap ${statusStyle[s]} ${className}`}>
+    <span className={`inline-flex items-center  text-[0.8125rem] leading-snug font-medium whitespace-nowrap ${statusStyle[s]} ${className}`}>
       {statusLabel[s]}
     </span>
   )
@@ -37,7 +37,7 @@ export function StatusTag({ s, className = '' }: { s: Status; className?: string
 /** Collapsible “source and method” note attached to every chart. */
 export function SourceNote({ children, title = 'Source, units and method' }: { children: ReactNode; title?: string }) {
   return (
-    <details className="group mt-6 border-t border-rule pt-3 text-[0.9375rem] text-muted">
+    <details className="group mt-6 pt-3 text-[0.9375rem] text-muted">
       <summary className="flex cursor-pointer list-none items-center gap-1 font-medium text-ink select-none hover:text-accent">
         <ChevronRight aria-hidden className="size-4 shrink-0 group-open:rotate-90" />
         {title}
@@ -50,7 +50,7 @@ export function SourceNote({ children, title = 'Source, units and method' }: { c
 /** Caveat for missing or unverified data: a tinted well, its lead-in inside the sentence. */
 export function DataLimitation({ children, inline = false }: { children: ReactNode; inline?: boolean }) {
   return (
-    <div role="note" className={`text-[0.9375rem] leading-relaxed text-ink ${inline ? 'border-t border-rule pt-3' : 'bg-seal-soft px-5 py-4'}`}>
+    <div role="note" className={`text-[0.9375rem] leading-relaxed text-ink ${inline ? 'pt-3' : 'bg-seal-soft px-5 py-4'}`}>
       <strong className="font-semibold text-seal-ink">Data limitation. </strong>
       {children}
     </div>
@@ -98,20 +98,17 @@ export function Section({
   id,
   children,
   surface = 'paper',
-  opening = 'none',
   className = '',
 }: {
   id: string
   children: ReactNode
   surface?: Surface
-  opening?: 'none' | 'double' | 'hair'
   className?: string
 }) {
-  const open = opening === 'double' ? 'double-rule' : opening === 'hair' ? 'border-t border-rule' : ''
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-16 ${surfaceStyle[surface]} ${className}`}>
       <div className="container py-[var(--section-gap-s)]">
-        <div className={`${open} ${opening !== 'none' ? 'pt-16' : ''}`}>{children}</div>
+        <div>{children}</div>
       </div>
     </section>
   )
@@ -139,8 +136,8 @@ export function Figure({
   id: string
 }) {
   return (
-    <figure className="m-0 border-t-2 border-ink pt-5" aria-describedby={desc ? `${id}-desc` : undefined}>
-      <h3 className="text-title">
+    <figure className="m-0 pt-5" aria-describedby={desc ? `${id}-desc` : undefined}>
+      <h3 id={`${id}-title`} className="text-title">
         {label && <span className="font-sans text-[0.8em] font-semibold text-muted">{label}. </span>}
         {title}
       </h3>

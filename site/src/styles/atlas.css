@@ -1,0 +1,270 @@
+:root {
+  --color-paper: #f8f7f2;
+  --color-paper-2: #ecefe8;
+  --color-paper-3: #dee6de;
+  --color-field: #183a42;
+  --color-field-2: #102f36;
+  --color-rule: #c9d1c9;
+  --color-rule-strong: #34565a;
+  --container: 1536px;
+  --gutter: clamp(18px, 5vw, 80px);
+  --section-gap-s: clamp(58px, 7vw, 112px);
+}
+
+.atlas-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 72px);
+  padding: 64px 0 0 max(var(--gutter), calc((100vw - 1440px) / 2));
+  min-height: min(820px, 100svh);
+  background: var(--color-paper);
+}
+.cover-copy { padding-block: 3rem; }
+.cover-copy h1 {
+  max-width: 13ch;
+  font-size: clamp(3.5rem, 6.4vw, 7.5rem);
+  letter-spacing: -0.055em;
+  text-wrap: initial;
+  line-height: 0.96;
+}
+.cover-photo { align-self: stretch; margin: 0; display: grid; grid-template-rows: 1fr auto; min-width: 0; }
+.cover-photo img { width: 100%; height: 100%; max-height: 780px; min-height: 0; object-fit: cover; object-position: 57% 50%; }
+.cover-photo figcaption {
+  background: var(--color-paper-2);
+  color: var(--color-ink-2);
+  padding: 14px 20px;
+  font-size: 0.78rem;
+}
+
+.atlas-chapter > .container { max-width: none; padding-inline: 0; }
+.atlas-chapter > .container > div > header, .map-notes {
+  margin-inline: auto;
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+}
+.map-story { position: relative; isolation: isolate; }
+.map-stage {
+  position: sticky;
+  top: 66px;
+  height: calc(100svh - 66px);
+  z-index: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--color-paper-3);
+}
+.map-viewport { position: relative; min-height: 0; overflow: hidden; }
+.map-viewport > [role="region"] { position: absolute; inset: 0; }
+.map-layers {
+  position: absolute;
+  top: 12px;
+  right: 54px;
+  max-width: min(310px, calc(100% - 68px));
+  max-height: calc(100% - 65px);
+  overflow: auto;
+  padding: 8px 12px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 1px 4px var(--color-shadow);
+  font-size: 0.8rem;
+}
+.map-key {
+  position: absolute;
+  right: 10px;
+  bottom: 32px;
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--color-paper);
+  font-size: 0.72rem;
+  pointer-events: none;
+}
+.map-key span { display: flex; gap: 7px; align-items: center; }
+.map-key i { display: inline-block; width: 13px; flex: none; }
+.map-scenes {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  background: var(--color-field-2);
+  color: var(--color-field-ink);
+  padding: 0 8px;
+}
+.map-scenes button {
+  padding: 0 16px;
+  min-height: 48px;
+  border-top: 3px solid transparent;
+  font-size: 0.84rem;
+}
+.map-scenes button:hover, .map-scenes button[aria-current] { border-top-color: var(--color-seal); background: #ffffff13; }
+.map-scenes button:focus-visible { outline: 2px solid var(--color-seal); outline-offset: -4px; }
+.map-panels {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  width: min(385px, 32vw);
+  margin: calc(66px - 100svh) 0 0 var(--gutter);
+  padding-block: 16vh 18vh;
+}
+.map-panels > li {
+  pointer-events: auto;
+  padding: 1.4rem;
+  background: var(--color-paper);
+  box-shadow: 0 4px 16px var(--color-shadow);
+}
+.map-panels > li + li { margin-top: 23vh; }
+
+.map-notes { padding-top: 16px; }
+@media (min-width: 900px) {
+  .map-scenes { padding-left: min(385px, 32vw); }
+}
+
+.finance-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  column-gap: clamp(28px, 4vw, 76px);
+  row-gap: 36px;
+}
+.finance-layout > header { grid-column: 1 / -1; margin-bottom: 12px; }
+.finance-context { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 5.5rem); }
+.finance-fet { grid-column: 1; grid-row: 2; padding-top: 20px; align-self: start; }
+.finance-fet h3 { font-size: 1.25rem; }
+.finance-fet p:not([class]) { font-size: 0.94rem; }
+.finance-number { font-family: var(--font-display); font-size: clamp(2.7rem, 4.25vw, 4.75rem); line-height: 1; color: var(--color-field); letter-spacing: -0.04em; }
+.finance-unit { margin: 0.35rem 0 1.6rem; color: var(--color-muted); font-size: 0.84rem; }
+
+.finance-context h3 { font-size: 1.25rem; }
+.finance-context p { line-height: 1.46; }
+.finance-graphic { grid-column: 2; min-width: 0; background: transparent; align-self: start; }
+.finance-layout > :last-child { grid-column: 1 / -1; margin-top: 18px; }
+
+.evidence-chapter { background: var(--color-paper-2); }
+.evidence-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: clamp(38px, 5vw, 84px) clamp(24px, 4vw, 70px); }
+.evidence-layout > :nth-child(n+3) { grid-column: 1 / -1; }
+.pims-ledger { align-self: start; padding-top: 18px; }
+.pims-measures { margin-top: 14px; display: grid; }
+.pims-measures > div { display: grid; grid-template-columns: minmax(6.75ch, 0.97fr) minmax(0, 1.6fr); gap: 0 12px; padding-block: 11px; }
+.pims-measures dd:first-of-type { grid-column: 1; grid-row: 1 / span 2; font-size: clamp(1.6rem, 2.6vw, 2.65rem); align-self: center; }
+.pims-measures dt, .pims-measures dd:last-child { grid-column: 2; }
+.pims-measures dt { margin-top: 0; }
+
+#partnership { background: var(--color-field-2); }
+.policy-network { max-width: 660px; padding: 10px 0 10px 25px; }
+.policy-origins { position: relative; display: grid; color: var(--color-field-ink); font-size: 0.83rem; grid-template-columns: 106px 100px; width: max-content; gap: 20px; padding-bottom: 36px; }
+.policy-origins span { border: 0; }
+.policy-origins svg { position: absolute; bottom: 0; left: 0; color: var(--color-seal); }
+.policy-route { position: relative; }
+.policy-route ol { position: relative; display: grid; gap: 7px; }
+.policy-route ol::before {
+  position: absolute;
+  inset: 0 auto 57px 15px;
+  content: "";
+  border-left: 3px solid var(--color-seal);
+}
+.policy-route li { position: relative; }
+.policy-route button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: clamp(1.28rem, 2vw, 1.8rem);
+}
+.policy-stop {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 2px solid var(--color-seal);
+  border-radius: 50%;
+  background: var(--color-field-2);
+  color: var(--color-seal);
+  font: 600 0.85rem var(--font-body);
+}
+.policy-route button[aria-selected="true"] .policy-stop,
+.policy-route button:hover .policy-stop { color: var(--color-field-2); background: var(--color-seal); }
+.policy-route button[aria-selected="true"] { color: var(--color-seal); }
+.policy-route li p { padding-left: 48px; font-size: 0.85rem; color: var(--color-field-muted); margin-bottom: 13px; }
+/* Dashed feedback links the investment and service stops. */
+.policy-return { position: absolute; inset: 22px auto 57px -24px; width: 39px; border: 1px dashed var(--color-seal); border-right: 0; pointer-events: none; }
+.policy-return::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -1px;
+  border-block: 4px solid transparent;
+  border-left: 7px solid var(--color-seal);
+}
+
+
+@media (max-width: 1000px) {
+  .finance-layout, .evidence-layout { grid-template-columns: minmax(0, 1fr); }
+  .finance-fet, .finance-graphic { grid-column: 1; grid-row: auto; }
+  .pims-measures { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+}
+@media (max-width: 899px) {
+  .map-stage { height: clamp(290px, 49svh, 510px); z-index: 2; }
+  .map-panels { width: auto; margin: 0; padding: 0; }
+  .map-panels > li { padding: 22px var(--gutter); min-height: 23vh; box-shadow: none; }
+  .map-panels > li + li { margin-top: 0; }
+  .map-scenes { justify-content: start; overflow-x: auto; scrollbar-width: thin; }
+  .map-scenes button { flex: 1 0 auto; padding-inline: 10px; min-height: 44px; }
+}
+@media (max-width: 640px) {
+  .atlas-cover { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding-left: 0; }
+  .cover-copy { padding: 36px var(--gutter) 30px; }
+  .cover-copy h1 { font-size: clamp(3.25rem, 11vw, 4.6rem); }
+  .cover-photo img { height: clamp(240px, 35svh, 380px); }
+  .finance-context, .pims-measures { grid-template-columns: minmax(0, 1fr); }
+  .finance-graphic { padding-inline: 12px; }
+  .map-scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
+  .map-scenes button { padding: 0 3px; font-size: 0.77rem; }
+  .map-stage { height: clamp(330px, 52svh, 470px); }
+  .map-key { right: 5px; bottom: 28px; max-width: 160px; font-size: 0.63rem; gap: 2px; padding: 5px 6px; }
+}
+@media print {
+  .atlas-cover { min-height: auto; padding-top: 0; }
+  .cover-photo img { max-height: 240px; }
+  .map-stage { min-height: 320px; }
+  .map-panels { width: auto; margin: 0; padding-block: 0; }
+  .map-panels > li + li { margin-top: 0; }
+}
+
+
+
+.field-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 76px);
+  padding-block: clamp(36px, 6vw, 90px);
+}
+.field-photos > figure:first-child { margin-top: clamp(26px, 7vw, 95px); }
+.field-photos img { width: 100%; height: auto; }
+.field-photos figcaption {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  color: var(--color-ink-2);
+  font-size: 0.82rem;
+}
+.field-photos figcaption strong { color: var(--color-ink); font-weight: 600; }
+#contents-menu li a:hover { background: var(--color-paper-2); }
+@media (max-width: 640px) {
+  .field-photos { grid-template-columns: minmax(0, 1fr); }
+  .field-photos > figure:first-child { margin: 0 11% 0 0; }
+  .field-photos > figure:last-child { margin-left: 5%; }
+}
+
+.figure-art img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; background: #f6eddd; }
+.figure-art p { margin-top: 6px; font-size: 0.72rem; color: var(--color-muted); }
+.figure-art--partnership img { aspect-ratio: 3 / 1; }
+.partnership-art { margin-bottom: clamp(24px, 4vw, 62px); }
+.partnership-art .figure-art p { color: var(--color-field-muted); }
+.figure-art--scenario img { max-height: 220px; object-fit: cover; object-position: 50% 62%; }
+.flow-reading dd { margin-top: 0.25rem; }
+@media (max-width: 640px) {
+  .figure-art--scenario img { max-height: 175px; }
+}

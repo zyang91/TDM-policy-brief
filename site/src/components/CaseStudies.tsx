@@ -12,7 +12,7 @@ const adapt = [
 
 export function CaseStudies() {
   return (
-    <Section id="cases" opening="hair">
+    <Section id="cases">
       <ChapterHeader
         id="cases"
         title="Real-world policy case studies"
@@ -51,12 +51,12 @@ export function CaseStudies() {
               transport, with support from the City of Emeryville. ETMA coordinates operations under a board of local stakeholders.
             </p>
           </div>
-          <dl className="mt-8 grid grid-cols-2 border-t border-ink">
+          <dl className="mt-8 grid grid-cols-2 ">
             <div className="pt-4 pr-6">
               <dd className="tabular m-0 font-serif text-[clamp(2.25rem,2vw+1.25rem,3.25rem)] leading-none font-medium text-field">543,334</dd>
               <dt className="mt-2 text-[0.9375rem]">passenger trips in 2024</dt>
             </div>
-            <div className="border-l border-rule pt-4 pl-6">
+            <div className="pt-4 pl-6">
               <dd className="tabular m-0 font-serif text-[clamp(2.25rem,2vw+1.25rem,3.25rem)] leading-none font-medium text-field">$5.02</dd>
               <dt className="mt-2 text-[0.9375rem]">approximate operating cost per passenger trip, USD, 2024</dt>
             </div>
@@ -77,11 +77,11 @@ export function CaseStudies() {
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
               <tr className="text-[0.875rem] text-muted">
-                <th scope="col" className="w-1/5 border-b border-ink pb-2 font-medium">Feature</th>
-                <th scope="col" className="border-b border-ink pb-2 font-medium">
+                <th scope="col" className="w-1/5 pb-2 font-medium">Feature</th>
+                <th scope="col" className="pb-2 font-medium">
                   Emery Go-Round <StatusTag s="existing" className="ml-2" />
                 </th>
-                <th scope="col" className="border-b border-ink pb-2 font-medium">
+                <th scope="col" className="pb-2 font-medium">
                   Bogotá adaptation <StatusTag s="proposed" className="ml-2" />
                 </th>
               </tr>
@@ -89,11 +89,11 @@ export function CaseStudies() {
             <tbody>
               {adapt.map(([f, e, b]) => (
                 <tr key={f} className="align-top">
-                  <th scope="row" className="border-b border-rule py-4 pr-6 font-semibold text-field">
+                  <th scope="row" className="py-4 pr-6 font-semibold text-field">
                     {f}
                   </th>
-                  <td className="border-b border-rule py-4 pr-6 leading-snug">{e}</td>
-                  <td className="border-b border-rule py-4 leading-snug">{b}</td>
+                  <td className="py-4 pr-6 leading-snug">{e}</td>
+                  <td className="py-4 leading-snug">{b}</td>
                 </tr>
               ))}
             </tbody>
@@ -110,12 +110,12 @@ export function CaseStudies() {
         <div className="lg:col-span-4">
           <h3 className="text-title">Bogotá’s public bikeshare partnership</h3>
           <p className="mt-2 text-[0.9375rem] text-muted">A financing precedent, OECD 2026</p>
-          <dl className="mt-6 grid grid-cols-2 border-t border-ink">
+          <dl className="mt-6 grid grid-cols-2 ">
             <div className="pt-4 pr-4">
               <dd className="tabular m-0 font-serif text-[2.25rem] leading-none font-medium text-field">€8.5M</dd>
               <dt className="mt-2 text-[0.9375rem]">private equity investment</dt>
             </div>
-            <div className="border-l border-rule pt-4 pl-4">
+            <div className="pt-4 pl-4">
               <dd className="tabular m-0 font-serif text-[2.25rem] leading-none font-medium text-field">300</dd>
               <dt className="mt-2 text-[0.9375rem]">stations</dt>
             </div>

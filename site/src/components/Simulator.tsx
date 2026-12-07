@@ -1,3 +1,4 @@
+import { FigureArt } from './FigureArt'
 import { RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FundingFlow } from './viz/FundingFlow'
@@ -62,13 +63,13 @@ export function Simulator() {
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
         {/* Inputs */}
         <form className="bg-paper p-6 md:p-8 lg:col-span-5" onSubmit={(e) => e.preventDefault()} aria-label="Scenario assumptions">
-          <div className="flex items-baseline justify-between gap-4 border-b border-ink pb-3">
+          <div className="flex items-baseline justify-between gap-4 pb-3">
             <h3 className="text-title">Assumptions</h3>
             <button type="button" onClick={() => setV(defaults)} className="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] text-accent hover:underline">
               <RotateCcw aria-hidden className="size-3.5" /> Reset
             </button>
           </div>
-          <div className="divide-y divide-rule">
+          <div className="space-y-2">
             {fields.map((f) => (
               <div key={f.key} className="py-5">
                 <div className="flex items-baseline justify-between gap-3">
@@ -115,12 +116,13 @@ export function Simulator() {
             <p className="mt-3 font-serif text-[clamp(2.75rem,3.5vw+1rem,4.5rem)] leading-none font-medium">{fmt(r.total)}</p>
           </div>
 
-          <figure className="m-0 border-t-2 border-ink pt-5 mt-8" aria-labelledby="fig-flow-title">
+          <figure className="m-0 mt-8" aria-labelledby="fig-flow-title">
             <h3 id="fig-flow-title" className="text-title">
               <span className="font-sans text-[0.8em] font-semibold text-muted">Figure 5. </span>
               Where the money would go
             </h3>
             <p className="mt-1 text-[0.875rem] text-muted">Millions of Colombian pesos per year. Band width is proportional to the amount.</p>
+            <div className="mt-5"><FigureArt name="scenario" /></div>
             <div className="mt-6">
               <FundingFlow privateAmt={r.P} publicAmt={r.M} savings={Math.max(r.S, 0)} reinvested={r.R} fmt={fmt} />
             </div>

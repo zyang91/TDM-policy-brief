@@ -60,13 +60,10 @@ export function Nav() {
   const current = chapters[index]
   const prev = chapters[index - 1]
   const next = chapters[index + 1]
-  const solid = pastHero || open
 
   return (
     <header
-      className={`no-print fixed inset-x-0 top-0 z-[300] transition-colors duration-200 ${
-        solid ? 'border-b border-rule bg-paper text-ink' : 'border-b border-transparent bg-transparent text-field-ink'
-      }`}
+      className="no-print fixed inset-x-0 top-0 z-[300] bg-paper text-ink"
     >
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:bg-paper focus:px-3 focus:py-2 focus:text-ink">
         Skip to content
@@ -108,9 +105,7 @@ export function Nav() {
             aria-expanded={open}
             aria-controls="contents-menu"
             onClick={() => setOpen((o) => !o)}
-            className={`inline-flex min-h-10 items-center gap-1.5 rounded-[2px] border px-3 text-[0.9375rem] font-medium whitespace-nowrap ${
-              solid ? 'border-rule hover:border-ink' : 'border-field-ink/40 hover:border-field-ink'
-            }`}
+            className="inline-flex min-h-10 items-center gap-1.5 bg-paper-2 px-3 text-[0.9375rem] font-medium whitespace-nowrap hover:bg-paper-3"
           >
             Contents
             <ChevronDown aria-hidden className={`size-4 ${open ? 'rotate-180' : ''}`} />
@@ -128,13 +123,13 @@ export function Nav() {
       </div>
 
       {open && (
-        <div ref={menuRef} id="contents-menu" className="border-t border-rule bg-paper text-ink shadow-[0_8px_24px_var(--color-shadow)]">
+        <div ref={menuRef} id="contents-menu" className="bg-paper text-ink shadow-[0_8px_24px_var(--color-shadow)]">
           <nav aria-label="Chapters" className="container py-6">
             <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
               {chapters.map((c) => {
                 const on = active === c.id
                 return (
-                  <li key={c.id} className="border-t border-rule">
+                  <li key={c.id}>
                     <a
                       href={`#${c.id}`}
                       onClick={() => setOpen(false)}
@@ -156,7 +151,7 @@ export function Nav() {
       )}
 
       <div
-        className={`h-0.5 origin-left ${solid ? 'bg-accent' : 'bg-seal'}`}
+        className={`h-0.5 origin-left bg-accent`}
         style={{ transform: `scaleX(${progress})` }}
         role="progressbar"
         aria-label="Reading progress"

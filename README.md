@@ -50,7 +50,7 @@ site/
 
 ## Chapters
 
-1 Introduction · 2 Why transportation finance matters · 3 Fragmented system (sticky scroll map) ·
+1 Introduction · 2 Bogotá transit map · 3 Transit finance ·
 4 Evidence (an indicator panel, figures 2 and 3) · 5 Partnership framework (interactive four-stage diagram) ·
 6 Financing scenario simulator · 7 Case studies · 8 Recommendations · 9 Timeline ·
 Conclusion · 10 Sources & methodology. Every claim carries a label: *existing policy*,
@@ -83,11 +83,13 @@ The simulator's defaults are illustrative, not fiscal data.
 ## Figures
 
 Five numbered figures, each with a title, the visual, a one-line takeaway and a collapsible source note:
-1. Who pays for what (financing flows; existing solid, proposed dashed; the FET stays in operations).
+1. Who pays for what (generated funding-flow illustration; existing solid, proposed dashed; the FET stays in operations).
 2. What the research attributes to each reform (Bonilla 2025 joint estimate; Rodríguez et al. 2017 access findings).
 3. Climate hazards against transit assets (a conceptual matrix, not a risk score).
-4. How the partnership would work (four stages as one cycle with a detail panel).
+4. How the partnership would work (employer and public inputs, four interactive stages and a conditional feedback path).
 5. Where the money would go (a proportional flow driven by the simulator's hypothetical inputs).
+
+Figure artwork was generated with ImageGen. The on-page text gives the policy relationships and qualifications; the risk matrix, stage controls, and simulator calculations remain live.
 
 Chart colours (`--chart-public`, `--chart-private`, `--chart-savings` in `tokens.css`) were checked with a colour-vision validator.
 
@@ -98,16 +100,16 @@ Chart colours (`--chart-public`, `--chart-private`, `--chart-savings` in `tokens
 - Charts have text alternatives (`aria-describedby` / `role="img"` labels); every figure has units, period, source and a
   "Reading" interpretation; source notes are collapsible.
 - `prefers-reduced-motion` disables reveal animations, map fly-to and smooth scrolling.
-- Tested at 1280×800 and 375×812; no horizontal overflow. The map sits beside the text on desktop and pins above it on mobile.
+- The map fills the viewport behind the desktop story panels. On mobile it pins above the text. Scroll or use the six scene buttons to change the camera and visible layers.
 - "Print brief" uses native printing; print CSS hides navigation and expands collapsible notes and all recommendations,
   stages and timeline years.
-- Known limits: the interactive map needs WebGL and loads basemap tiles from CARTO; if it fails, the chapter text still
-  carries all content. The map chunk (~300 kB gzipped) is lazy-loaded.
+- The interactive map needs WebGL. The bundled transit geometries can render without the CARTO basemap. The story text remains available if WebGL is unavailable. The map chunk (~300 kB gzipped) is lazy-loaded.
 
 ## Credits
 
 Hero photo: Mario Roberto Durán Ortiz, *Ave. Caracas TransMilenio BOG 03 2018 8592.jpg*, Wikimedia Commons, CC BY-SA 4.0.
 Emery Go-Round photo: Pi.1415926535, Wikimedia Commons, CC BY-SA 3.0.
+Opening photographs: [Peter Angritt, Calle 26, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_TransMilenio_Calle_26.JPG) and [Mussi Katz, TransMiCable, CC0](https://commons.wikimedia.org/wiki/File:Bogota_(52427948424).jpg).
 Map data: TransMilenio S.A. open data. Basemap © OpenStreetMap contributors, © CARTO.
 
 ## Design system
