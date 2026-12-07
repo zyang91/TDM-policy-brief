@@ -194,9 +194,13 @@ export function StoryMap() {
         zoom: 10.6,
         attributionControl: { compact: true },
         cooperativeGestures: true,
+        scrollZoom: false,
+        boxZoom: false,
+        doubleClickZoom: false,
+        touchZoomRotate: false,
+        keyboard: false,
       })
       map.current = m
-      m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
       if (!m.isStyleLoaded()) await m.once('style.load')
       if (signal.aborted) return
 

@@ -41,8 +41,7 @@ export default function App() {
             brief.
           </p>
           <p className="lg:col-span-5 lg:col-start-8">
-            Map data from TransMilenio S.A. open data. Basemap © OpenStreetMap contributors, © CARTO. Photographs from Wikimedia Commons, credited where
-            they appear. Sources and verification notes are in chapter 10.
+            Map data from TransMilenio S.A. open data. Basemap © OpenStreetMap contributors, © CARTO. Photographs are credited where they appear. Sources and verification notes are in chapter 10.
           </p>
         </div>
       </footer>

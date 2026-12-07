@@ -20,8 +20,8 @@ export function CaseStudies() {
       />
 
       {/* Emery Go-Round: split, photograph on the left */}
-      <article className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-        <figure className="m-0 lg:col-span-5">
+      <article className="reading-spread">
+        <figure className="m-0">
           <img
             src={emeryImg}
             width={1000}
@@ -39,7 +39,7 @@ export function CaseStudies() {
           </figcaption>
         </figure>
 
-        <div className="lg:col-span-6 lg:col-start-7">
+        <div className="spread-copy">
           <h3 className="text-section leading-[1.04]">Emery Go-Round, Emeryville, California</h3>
           <div className="prose-brief mt-6">
             <p>
@@ -71,10 +71,16 @@ export function CaseStudies() {
         </div>
       </article>
 
-      <div className="mt-[var(--section-gap-s)]">
-        <h3 className="text-title">What could transfer to Bogotá</h3>
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-left">
+      <div className="reading-spread cases-comparison mt-[var(--section-gap-s)]">
+        <div className="spread-copy">
+          <h3 className="text-title">What could transfer to Bogotá</h3>
+          <p className="mt-4 font-serif text-[1.1875rem] leading-relaxed">
+            More evaluation would be needed to establish whether integration in Bogotá could generate savings for climate-resilient infrastructure. No
+            equivalent of a PBID assessment is assumed here.
+          </p>
+        </div>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Case comparison table">
+          <table className="w-full min-w-[32rem] border-collapse text-left">
             <thead>
               <tr className="text-[0.875rem] text-muted">
                 <th scope="col" className="w-1/5 pb-2 font-medium">Feature</th>
@@ -99,10 +105,6 @@ export function CaseStudies() {
             </tbody>
           </table>
         </div>
-        <p className="mt-6 max-w-[68ch] font-serif text-[1.1875rem] leading-relaxed">
-          More evaluation would be needed to establish whether integration in Bogotá could generate savings for climate-resilient infrastructure. No
-          equivalent of a PBID assessment is assumed here.
-        </p>
       </div>
 
       {/* Bogotá bikeshare PPP: a change of paper */}
