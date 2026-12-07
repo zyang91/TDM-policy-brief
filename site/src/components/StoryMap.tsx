@@ -37,7 +37,7 @@ type LayerKey = 'trunk' | 'stations' | 'sitp' | 'cable' | 'employment' | 'scenar
 const layerMeta: Record<LayerKey, { label: string; swatch: string; status: string }> = {
   trunk: { label: 'TransMilenio trunk corridors', swatch: 'bg-field h-1', status: 'Formal transit, official data' },
   stations: { label: 'TransMilenio trunk stations', swatch: 'size-2.5 rounded-full border-2 border-field bg-paper', status: 'Formal transit, official data' },
-  sitp: { label: 'SITP zonal operating zones', swatch: 'size-3 bg-evidence/30 border border-evidence', status: 'Formal transit, official data' },
+  sitp: { label: 'SITP zonal operating zones', swatch: 'size-3 bg-evidence/30', status: 'Formal transit, official data' },
   cable: { label: 'TransMiCable (Ciudad Bolívar)', swatch: 'bg-evidence h-1', status: 'Formal transit, official data' },
   employment: { label: 'Employment districts (approximate)', swatch: 'size-3 rounded-full bg-seal border border-seal-ink', status: 'Reference points, flagged for review' },
   scenario: { label: 'Hypothetical feeder links', swatch: 'h-0 border-t-2 border-dashed border-seal-ink', status: 'Hypothetical, not routes' },
@@ -456,7 +456,7 @@ export function StoryMap() {
               <h3 className="text-title mt-3">{s.title}</h3>
               <div className="mt-3 font-serif text-[1.07rem] leading-relaxed">{s.body}</div>
               {i === steps.length - 1 && nearest.length > 0 && (
-                <details className="mt-4 border-t border-rule pt-2">
+                <details className="mt-4 pt-2">
                   <summary className="cursor-pointer text-sm font-semibold">Straight-line distances to stations</summary>
                   <table className="mt-2 w-full text-left text-sm">
                     <caption className="sr-only">Nearest TransMilenio trunk station to each approximate employment district</caption>
@@ -469,7 +469,7 @@ export function StoryMap() {
                     </thead>
                     <tbody>
                       {nearest.map((n) => (
-                        <tr key={n.cluster} className="border-t border-rule">
+                        <tr key={n.cluster}>
                           <td className="py-1.5 pr-2">{n.cluster}</td>
                           <td className="py-1.5 pr-2">{n.station}</td>
                           <td className="tabular py-1.5 text-right">{n.km.toFixed(1)}</td>

@@ -22,7 +22,7 @@ export function Sources() {
   const brief = sources.filter((s) => !s.addedBySite)
   const added = sources.filter((s) => s.addedBySite)
   return (
-    <Section id="sources" opening="double">
+    <Section id="sources">
       <ChapterHeader id="sources" title="Sources and methodology" />
 
       <div className="grid gap-16 lg:grid-cols-12 lg:gap-8">
@@ -31,7 +31,7 @@ export function Sources() {
             <h3 className="text-title">How to read the labels</h3>
             <dl className="mt-4">
               {(Object.keys(statusLabel) as Status[]).map((s) => (
-                <div key={s} className="grid grid-cols-[11rem_minmax(0,1fr)] items-baseline gap-4 border-t border-rule py-3">
+                <div key={s} className="grid grid-cols-[11rem_minmax(0,1fr)] items-baseline gap-4 py-3">
                   <dt>
                     <StatusTag s={s} />
                   </dt>
@@ -85,13 +85,13 @@ export function Sources() {
         <div className="lg:col-span-7">
           <h3 className="text-title">References</h3>
           <p className="mt-2 text-[0.9375rem] text-muted">From the policy brief. Each entry notes what was checked when this site was built, 6 December 2026.</p>
-          <ol className="mt-6 border-t border-ink">
+          <ol className="mt-6 ">
             {brief.map((s) => (
               <Ref key={s.id} s={s} />
             ))}
           </ol>
           <h3 className="text-title mt-16">Data and images added for this website</h3>
-          <ol className="mt-6 border-t border-ink">
+          <ol className="mt-6 ">
             {added.map((s) => (
               <Ref key={s.id} s={s} />
             ))}
@@ -106,7 +106,7 @@ function Ref({ s }: { s: (typeof sources)[number] }) {
   const c = checkStyle[s.check]
   const shown = s.url.replace(/^https?:\/\//, '')
   return (
-    <li id={`src-${s.id}`} className="scroll-mt-24 border-b border-rule py-4 target:bg-seal-soft">
+    <li id={`src-${s.id}`} className="scroll-mt-24 py-4 target:bg-seal-soft">
       <p className="text-[0.9375rem] leading-relaxed">
         {s.authors} ({s.year}). <em>{s.title}</em>
         {s.container ? `. ${s.container}` : ''}.{' '}

@@ -6,7 +6,7 @@ export function Timeline() {
   const [year, setYear] = useState(0)
   const t = timeline[year]
   return (
-    <Section id="timeline" opening="double">
+    <Section id="timeline">
       <ChapterHeader
         id="timeline"
         title="A three-year implementation timeline"
@@ -18,7 +18,7 @@ export function Timeline() {
       </p>
 
       {/* Year selector: three columns on a shared rule; the rule fills as years advance */}
-      <div role="tablist" aria-label="Pilot year" className="relative grid grid-cols-3 border-t-2 border-rule">
+      <div role="tablist" aria-label="Pilot year" className="relative grid grid-cols-3 ">
         <div
           aria-hidden
           className="absolute -top-0.5 left-0 h-0.5 w-full origin-left bg-seal-ink transition-transform duration-500 ease-[var(--ease-out)]"
@@ -47,7 +47,7 @@ export function Timeline() {
       <div id="year-panel" role="tabpanel" aria-labelledby={`year-tab-${year}`} className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-8">
         <ol className="lg:col-span-7">
           {t.activities.map((a, i) => (
-            <li key={a} className="grid grid-cols-[2.5rem_minmax(0,1fr)] border-t border-rule py-4 font-serif text-[1.1875rem] leading-snug last:border-b">
+            <li key={a} className="grid grid-cols-[2.5rem_minmax(0,1fr)] py-4 font-serif text-[1.1875rem] leading-snug ">
               <span className="tabular text-muted">{i + 1}</span>
               {a}
             </li>

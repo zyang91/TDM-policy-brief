@@ -1,3 +1,4 @@
+import { FigureArt } from './FigureArt'
 import { useState } from 'react'
 import { stages } from '../data/content'
 import { ChapterHeader, Section, StatusTag } from './ui'
@@ -29,6 +30,8 @@ export function Partnership() {
         />
       </div>
 
+      <div className="partnership-art"><FigureArt name="partnership" /></div>
+
       <figure className="m-0 grid gap-10 lg:grid-cols-12 lg:gap-8" aria-labelledby="partnership-fig-title">
         <div className="lg:col-span-7">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -36,7 +39,7 @@ export function Partnership() {
               <span className="font-sans text-[0.8em] font-semibold text-field-muted">Figure 4. </span>
               How the partnership would work
             </h3>
-            <StatusTag s="proposed" className="bg-seal-soft" />
+            <StatusTag s="proposed" className="text-seal!" />
           </div>
 
           <div className="policy-network">
@@ -65,7 +68,7 @@ export function Partnership() {
           <figcaption className="mt-5 text-[1.0625rem] leading-snug font-medium text-field-ink">
             The dashed line shows a possible return from resilience investment to the shared network, conditional on verified savings.
           </figcaption>
-          <details className="group mt-4 border-t border-field-ink/25 pt-3 text-[0.9375rem] text-field-muted">
+          <details className="group mt-4 pt-3 text-[0.9375rem] text-field-muted">
             <summary className="cursor-pointer font-medium text-field-ink hover:text-seal">Source and method</summary>
             <p className="mt-2 max-w-[62ch] leading-relaxed">
               Stages, actions and stakeholders: the policy brief’s proposed policy and recommendations. The whole framework is a proposal; none of it is in
@@ -81,12 +84,12 @@ export function Partnership() {
           <p className="mt-3 text-ink-2">{s.summary}</p>
           <ul className="mt-4 space-y-2 text-[0.9375rem] leading-snug">
             {s.operations.map((o) => (
-              <li key={o} className="border-t border-rule pt-2 first:border-t-0 first:pt-0">
+              <li key={o} className="pt-2 first:pt-0">
                 {o}
               </li>
             ))}
           </ul>
-          <dl className="mt-6 space-y-3 border-t border-ink pt-4 text-[0.9375rem] leading-snug">
+          <dl className="mt-6 space-y-3 pt-4 text-[0.9375rem] leading-snug">
             <div>
               <dt className="font-semibold">Who</dt>
               <dd className="m-0 text-ink-2">{s.stakeholders.join(', ')}</dd>

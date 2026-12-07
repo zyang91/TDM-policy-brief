@@ -1,64 +1,6 @@
 import { matrixAssets, matrixHazards, tdmIndicators } from '../data/content'
 import { ChapterHeader, Cite, Figure, Section, StatusTag } from './ui'
-import { FlowDiagram, type FlowEdge, type FlowLayout, type FlowNode } from './viz/FlowDiagram'
-
-/* ---------- Research findings: what the studies attribute to which reform ---------- */
-const researchNodes: FlowNode[] = [
-  { id: 'sitp', title: 'Bus reform: traditional buses to SITP', sub: 'New fleet and integrated network, measured together', kind: 'existing' },
-  { id: 'tm', title: 'TransMilenio expansion', sub: 'New trunk corridors, faster BRT', kind: 'existing' },
-  { id: 'air', title: 'Air quality and health', sub: '−21 μg/m³ pollution; +1.4 years life expectancy', kind: 'outcome' },
-  { id: 'jobs', title: 'Access to jobs by transit', sub: 'Mostly from TransMilenio; small from SITP', kind: 'outcome' },
-  { id: 'afford', title: 'Access within a fare budget', sub: 'Up on the periphery and in the south; down overall', kind: 'outcome' },
-  { id: 'iep', title: 'Proposed employer-transit partnership', sub: 'No estimated effects; a pilot would measure them', kind: 'proposed' },
-]
-const researchEdges: FlowEdge[] = [
-  { id: 'sitp-air', from: 'sitp', to: 'air', status: 'existing', weight: 2.25, label: 'Estimated joint effect' },
-  { id: 'sitp-jobs', from: 'sitp', to: 'jobs', status: 'existing', weight: 1.25, label: 'Limited' },
-  { id: 'sitp-afford', from: 'sitp', to: 'afford', status: 'existing', weight: 2.25, label: 'Mixed' },
-  { id: 'tm-jobs', from: 'tm', to: 'jobs', status: 'existing', weight: 4, label: 'Most of the gain' },
-]
-const researchWide: FlowLayout = {
-  width: 960,
-  height: 400,
-  dir: 'h',
-  pos: {
-    sitp: { x: 0, y: 40, w: 270, h: 74 },
-    tm: { x: 0, y: 196, w: 270, h: 64 },
-    air: { x: 640, y: 10, w: 320, h: 66 },
-    afford: { x: 640, y: 104, w: 320, h: 66 },
-    jobs: { x: 640, y: 198, w: 320, h: 66 },
-    iep: { x: 0, y: 330, w: 400, h: 64 },
-  },
-  routes: {
-    'sitp-air': { fromOff: -20, label: [455, 44] },
-    'sitp-afford': { fromOff: 0, label: [455, 106] },
-    'sitp-jobs': { fromOff: 20, toOff: -14, label: [470, 178] },
-    'tm-jobs': { toOff: 12, label: [455, 252] },
-  },
-  dividers: [{ x1: 0, y1: 304, x2: 960, y2: 304 }],
-  notes: [{ x: 420, y: 368, text: 'Not connected: no study has estimated its effects yet.' }],
-}
-const researchNarrow: FlowLayout = {
-  width: 360,
-  height: 440,
-  dir: 'h',
-  pos: {
-    sitp: { x: 0, y: 16, w: 140, h: 150 },
-    tm: { x: 0, y: 214, w: 140, h: 96 },
-    air: { x: 182, y: 0, w: 178, h: 96 },
-    afford: { x: 182, y: 108, w: 178, h: 96 },
-    jobs: { x: 182, y: 216, w: 178, h: 96 },
-    iep: { x: 0, y: 366, w: 360, h: 66 },
-  },
-  routes: {
-    'sitp-air': { fromOff: -40, hideLabel: true },
-    'sitp-afford': { fromOff: 0, hideLabel: true },
-    'sitp-jobs': { fromOff: 40, toOff: -20, hideLabel: true },
-    'tm-jobs': { toOff: 20, hideLabel: true },
-  },
-  dividers: [{ x1: 0, y1: 334, x2: 360, y2: 334 }],
-  notes: [{ x: 0, y: 356, text: 'Proposed policy: not connected, no estimates yet', weight: 600 }],
-}
+import { FigureArt } from './FigureArt'
 
 export function Evidence() {
   return (
@@ -93,7 +35,7 @@ export function Evidence() {
           <p className="mt-4 max-w-[68ch] text-[1.0625rem] leading-snug font-medium">
             The reports count plans, events, attendees and network members. Shared routes and ridership would need separate tracking.
           </p>
-          <details className="group mt-4 border-t border-rule pt-3 text-[0.9375rem] text-muted">
+          <details className="group mt-4 pt-3 text-[0.9375rem] text-muted">
             <summary className="cursor-pointer font-medium text-ink hover:text-accent">Source and definitions</summary>
             <div className="mt-3 max-w-[70ch] space-y-2 leading-relaxed">
               <p>
@@ -126,31 +68,22 @@ export function Evidence() {
                 Access findings: <Cite id="rodriguez2017" paren={false} /> (abstract verified). “Access within a fare budget” is the study’s affordable
                 accessibility measure.
               </p>
-              <p>Line weight is used only for access to jobs, where Rodríguez et al. compare the two reforms: most of the gain against a limited gain. It is qualitative; other lines are drawn at a standard weight.</p>
+              <p>The illustration shows qualitative relationships. Its artwork does not encode magnitudes.</p>
             </>
           }
         >
-          <ul className="mb-5 flex flex-wrap gap-x-6 gap-y-2 text-[0.875rem] text-ink-2">
-            <li className="flex items-center gap-2">
-              <svg aria-hidden width="34" height="10">
-                <line x1="0" y1="5" x2="34" y2="5" stroke="var(--color-field)" strokeWidth="4" />
-              </svg>
-              Most of the gain
-            </li>
-            <li className="flex items-center gap-2">
-              <svg aria-hidden width="34" height="10">
-                <line x1="0" y1="5" x2="34" y2="5" stroke="var(--color-field)" strokeWidth="1.25" />
-              </svg>
-              Limited gain
-            </li>
-            <li className="flex items-center gap-2">
-              <svg aria-hidden width="20" height="14">
-                <rect x="1" y="1" width="18" height="12" rx="2" fill="var(--color-seal-soft)" stroke="var(--color-seal-ink)" strokeDasharray="4 3" />
-              </svg>
-              Proposed policy, no estimate
-            </li>
-          </ul>
-          <FlowDiagram label="Research findings by reform" nodes={researchNodes} edges={researchEdges} wide={researchWide} narrow={researchNarrow} />
+          <FigureArt name="research" />
+          <dl className="mt-5 grid gap-4 text-sm leading-relaxed sm:grid-cols-2 sm:gap-x-8">
+            <div>
+              <dt className="font-semibold text-field">Fleet and network reform</dt>
+              <dd>Joint estimate of −21 μg/m³ pollution and +1.4 years life expectancy, as reported in the brief. Pollutant and study period await confirmation.</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-field">Access to jobs and fare affordability</dt>
+              <dd>Most of the job-access gain came from TransMilenio expansion. The integrated fare improved affordable access in the south and on the periphery, while overall affordable access fell.</dd>
+            </div>
+          </dl>
+          <p className="mt-4 text-sm text-muted">The proposed employer–transit partnership has no estimated effects yet.</p>
         </Figure>
 
         {/* Figure 3: hazard and infrastructure matrix */}
@@ -170,16 +103,17 @@ export function Evidence() {
             </>
           }
         >
-          <p className="mb-4 text-[0.875rem] text-muted">Conceptual matrix: a filled cell names the adaptation investment from the brief.</p>
+          <FigureArt name="climate" />
+          <p className="mt-5 mb-4 text-[0.875rem] text-muted">A filled cell identifies an adaptation for that hazard and transit asset.</p>
 
           {/* Wide: a real grid */}
           <div className="hidden md:block" role="table" aria-label="Hazards against transit assets">
             <div role="row" className="grid grid-cols-[minmax(0,1.1fr)_repeat(4,minmax(0,1fr))] gap-1 text-[0.875rem] text-muted">
-              <span role="columnheader" className="border-b border-ink pb-2 font-medium">
+              <span role="columnheader" className="pb-2 font-medium">
                 Hazard
               </span>
               {matrixAssets.map((a) => (
-                <span key={a} role="columnheader" className="border-b border-ink pb-2 font-medium">
+                <span key={a} role="columnheader" className="pb-2 font-medium">
                   {a}
                 </span>
               ))}
@@ -195,7 +129,7 @@ export function Evidence() {
                     <span
                       key={a}
                       role="cell"
-                      className={`flex min-h-16 items-center px-3 py-2 text-[0.9375rem] leading-snug ${v ? 'bg-hazard-soft font-semibold text-ink' : 'border border-dashed border-rule'}`}
+                      className={`flex min-h-16 items-center px-3 py-2 text-[0.9375rem] leading-snug ${v ? 'bg-hazard-soft font-semibold text-ink' : 'bg-paper/50'}`}
                     >
                       {v ?? <span className="sr-only">No link</span>}
                     </span>
@@ -208,7 +142,7 @@ export function Evidence() {
           {/* Narrow: one block per hazard, links only */}
           <ul className="md:hidden">
             {matrixHazards.map((h) => (
-              <li key={h.hazard} className="border-t border-rule py-3">
+              <li key={h.hazard} className="py-3">
                 <p className="font-serif text-[1.125rem] font-medium text-hazard">{h.hazard}</p>
                 <ul className="mt-1 space-y-1">
                   {Object.entries(h.links).map(([asset, inv]) => (
@@ -223,7 +157,7 @@ export function Evidence() {
           </ul>
         </Figure>
 
-        <div className="grid gap-6 border-t border-rule pt-10 lg:grid-cols-12 lg:gap-8">
+        <div className="grid gap-6 pt-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-3">
             <StatusTag s="existing" />
           </div>

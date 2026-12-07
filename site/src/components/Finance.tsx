@@ -1,78 +1,5 @@
-import { FlowDiagram, FlowLegend, type FlowEdge, type FlowLayout, type FlowNode } from './viz/FlowDiagram'
+import { FigureArt } from './FigureArt'
 import { ChapterHeader, Cite, DataLimitation, Figure, Section, StatusTag } from './ui'
-
-const flowNodes: FlowNode[] = [
-  { id: 'fare', title: 'Fare revenue', sub: 'Paid by passengers', kind: 'existing' },
-  { id: 'fet', title: 'FET operating support', sub: 'COP 3.13 trillion transferred, 2025', kind: 'existing' },
-  { id: 'ops', title: 'SITP transit operations', sub: 'TransMilenio and zonal buses', kind: 'existing' },
-  { id: 'employer', title: 'Employer contributions', sub: 'From TDM and shuttle budgets', kind: 'proposed' },
-  { id: 'capital', title: 'Eligible public capital', sub: 'Where integration brings public benefit', kind: 'proposed' },
-  { id: 'shared', title: 'Shared feeder services', sub: 'Jointly procured, linked to stations', kind: 'proposed' },
-  { id: 'infra', title: 'Climate-resilient infrastructure', sub: 'Drainage, flood-resistant stations, shade', kind: 'proposed' },
-]
-const flowEdges: FlowEdge[] = [
-  { id: 'fare-ops', from: 'fare', to: 'ops', status: 'existing' },
-  { id: 'fet-ops', from: 'fet', to: 'ops', status: 'existing' },
-  { id: 'emp-shared', from: 'employer', to: 'shared', status: 'proposed', label: 'Shuttle budgets' },
-  { id: 'shared-infra', from: 'shared', to: 'infra', status: 'proposed', label: 'Verified savings, if any' },
-  { id: 'emp-infra', from: 'employer', to: 'infra', status: 'proposed', label: 'Contributions' },
-  { id: 'cap-infra', from: 'capital', to: 'infra', status: 'proposed', label: 'Eligible capital' },
-]
-const wideLayout: FlowLayout = {
-  width: 960,
-  height: 420,
-  dir: 'h',
-  pos: {
-    fare: { x: 0, y: 28, w: 220, h: 62 },
-    fet: { x: 0, y: 108, w: 220, h: 62 },
-    ops: { x: 370, y: 68, w: 220, h: 62 },
-    employer: { x: 0, y: 248, w: 220, h: 62 },
-    capital: { x: 0, y: 346, w: 220, h: 62 },
-    shared: { x: 370, y: 232, w: 220, h: 62 },
-    infra: { x: 740, y: 300, w: 220, h: 72 },
-  },
-  routes: {
-    'emp-shared': { label: [295, 258] },
-    'shared-infra': { toOff: -18, label: [602, 250], anchor: 'start' },
-    'emp-infra': { c1: [470, 330], c2: [600, 336], label: [480, 340] },
-    'cap-infra': { toOff: 22, label: [480, 392] },
-  },
-  dividers: [{ x1: 0, y1: 206, x2: 960, y2: 206 }],
-  notes: [
-    { x: 0, y: 14, text: 'Today: operating account', weight: 600 },
-    { x: 0, y: 232, text: 'Proposed: partnership account', weight: 600 },
-    { x: 960, y: 196, text: 'The FET covers the operating gap only. It does not flow to capital.', anchor: 'end', tone: 'hazard' },
-  ],
-}
-const narrowLayout: FlowLayout = {
-  width: 360,
-  height: 660,
-  dir: 'v',
-  pos: {
-    fare: { x: 0, y: 24, w: 170, h: 70 },
-    fet: { x: 190, y: 24, w: 170, h: 84 },
-    ops: { x: 70, y: 146, w: 220, h: 64 },
-    employer: { x: 0, y: 312, w: 170, h: 84 },
-    capital: { x: 190, y: 312, w: 170, h: 84 },
-    shared: { x: 0, y: 444, w: 170, h: 84 },
-    infra: { x: 90, y: 572, w: 270, h: 72 },
-  },
-  routes: {
-    'fare-ops': { toOff: -50 },
-    'fet-ops': { toOff: 50 },
-    'emp-shared': { hideLabel: true },
-    'shared-infra': { toOff: -70, hideLabel: true },
-    'emp-infra': { fromOff: 70, toOff: 10, c1: [160, 470], c2: [225, 520], hideLabel: true },
-    'cap-infra': { toOff: 80, hideLabel: true },
-  },
-  dividers: [{ x1: 0, y1: 270, x2: 360, y2: 270 }],
-  notes: [
-    { x: 0, y: 14, text: 'Today: operating account', weight: 600 },
-    { x: 180, y: 238, text: 'The FET covers the operating gap only;', anchor: 'middle', tone: 'hazard' },
-    { x: 180, y: 254, text: 'it does not flow to capital.', anchor: 'middle', tone: 'hazard' },
-    { x: 0, y: 298, text: 'Proposed: partnership account', weight: 600 },
-  ],
-}
 
 export function Finance() {
   return (
@@ -104,7 +31,7 @@ export function Finance() {
             label="Figure 1"
             title="Who pays for what, today and under the proposal"
             desc="Flow diagram. Today: fare revenue and the Fare Stabilization Fund (FET), which transferred COP 3.13 trillion in 2025, pay for SITP transit operations. The FET covers the operating gap only and does not flow to capital. Proposed: employer contributions fund shared feeder services and climate-resilient infrastructure; verified savings from shared services, if any, and eligible public capital also go to that infrastructure."
-            takeaway="Fares and the FET pay for operations today. The proposal adds a separate channel for employer money, any verified savings and eligible public capital, without moving the FET into capital."
+            takeaway="The FET stays in the operating account. Proposed infrastructure funding has its own sources."
             note={
               <>
                 <p>
@@ -119,10 +46,17 @@ export function Finance() {
               </>
             }
           >
-            <FlowLegend />
-            <div className="mt-5">
-              <FlowDiagram label="Financing flows today and under the proposal" nodes={flowNodes} edges={flowEdges} wide={wideLayout} narrow={narrowLayout} />
-            </div>
+            <FigureArt name="financing" />
+            <dl className="flow-reading mt-5 grid gap-4 text-sm leading-relaxed md:hidden">
+              <div>
+                <dt className="font-semibold text-field">Current operations</dt>
+                <dd>Fares and the Fare Stabilization Fund (FET) pay for SITP operations.</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-seal-ink">Proposed partnership</dt>
+                <dd>Employers could fund shared feeder services and resilient infrastructure. Eligible public capital and verified savings, if any, could also fund the infrastructure.</dd>
+              </div>
+            </dl>
           </Figure>
         </div>
 
@@ -149,7 +83,7 @@ export function Finance() {
         </div>
 
         {/* Targets: figures parted by hairlines */}
-        <div className="mt-[var(--section-gap-s)] grid border-t border-rule md:grid-cols-3">
+        <div className="mt-[var(--section-gap-s)] grid md:grid-cols-3">
           <div className="py-8 md:pr-8">
             <p className="tabular font-serif text-[clamp(2.75rem,3vw+1rem,4rem)] leading-none font-medium text-field">77%</p>
             <p className="mt-3 max-w-[34ch] text-[0.9375rem] leading-snug">
@@ -157,14 +91,14 @@ export function Finance() {
             </p>
             <StatusTag s="target" className="mt-4" />
           </div>
-          <div className="border-rule py-8 md:border-l md:px-8">
+          <div className="py-8 md:px-8">
             <p className="tabular font-serif text-[clamp(2.75rem,3vw+1rem,4rem)] leading-none font-medium text-field">80%</p>
             <p className="mt-3 max-w-[34ch] text-[0.9375rem] leading-snug">
               SITP financial-sustainability goal in the Sustainable and Safe Mobility Plan, alongside a smaller FET.
             </p>
             <StatusTag s="target" className="mt-4" />
           </div>
-          <div className="border-rule py-8 md:border-l md:pl-8">
+          <div className="py-8 md:pl-8">
             <DataLimitation>
               Both are policy <strong>targets</strong> from the Plan de movilidad sostenible y segura <Cite id="sdmPlan" />, not outcomes. A separate
               SDM release cites a 74% target for 2027 <Cite id="sdm2026b" />.

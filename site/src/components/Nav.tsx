@@ -63,7 +63,7 @@ export function Nav() {
 
   return (
     <header
-      className="no-print fixed inset-x-0 top-0 z-[300] border-b border-rule bg-paper text-ink"
+      className="no-print fixed inset-x-0 top-0 z-[300] bg-paper text-ink"
     >
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:bg-paper focus:px-3 focus:py-2 focus:text-ink">
         Skip to content
@@ -105,7 +105,7 @@ export function Nav() {
             aria-expanded={open}
             aria-controls="contents-menu"
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex min-h-10 items-center gap-1.5 border border-rule px-3 text-[0.9375rem] font-medium whitespace-nowrap hover:border-ink"
+            className="inline-flex min-h-10 items-center gap-1.5 bg-paper-2 px-3 text-[0.9375rem] font-medium whitespace-nowrap hover:bg-paper-3"
           >
             Contents
             <ChevronDown aria-hidden className={`size-4 ${open ? 'rotate-180' : ''}`} />
@@ -123,13 +123,13 @@ export function Nav() {
       </div>
 
       {open && (
-        <div ref={menuRef} id="contents-menu" className="border-t border-rule bg-paper text-ink shadow-[0_8px_24px_var(--color-shadow)]">
+        <div ref={menuRef} id="contents-menu" className="bg-paper text-ink shadow-[0_8px_24px_var(--color-shadow)]">
           <nav aria-label="Chapters" className="container py-6">
             <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
               {chapters.map((c) => {
                 const on = active === c.id
                 return (
-                  <li key={c.id} className="border-t border-rule">
+                  <li key={c.id}>
                     <a
                       href={`#${c.id}`}
                       onClick={() => setOpen(false)}

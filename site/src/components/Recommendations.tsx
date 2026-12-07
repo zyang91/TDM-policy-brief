@@ -15,11 +15,11 @@ export function Recommendations() {
       />
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-        <ol className="border-t border-ink lg:col-span-4" aria-label="Select a recommendation">
+        <ol className="lg:col-span-4" aria-label="Select a recommendation">
           {recommendations.map((x, i) => {
             const on = open === i
             return (
-              <li key={x.n} className="border-b border-rule">
+              <li key={x.n}>
                 <button
                   type="button"
                   aria-expanded={on}
@@ -43,12 +43,12 @@ export function Recommendations() {
           <h3 className="mt-3 text-[clamp(1.75rem,1.4vw+1.1rem,2.5rem)] leading-[1.1]">{r.title}</h3>
           <p className="mt-4 max-w-[62ch] font-serif text-[1.1875rem] leading-relaxed">{r.brief}</p>
 
-          <dl className="mt-8 grid border-t border-ink md:grid-cols-2">
+          <dl className="mt-8 grid md:grid-cols-2">
             <Block title="Responsible agencies" items={r.agencies} />
             <Block title="Proposed actions" items={r.actions} right />
             <Block title="Policy instruments" items={r.instruments} />
             <Block title="Implementation challenges" items={r.challenges} tone="text-hazard" right />
-            <div className="border-t border-rule py-5 md:col-span-2">
+            <div className="py-5 md:col-span-2">
               <dt className="text-[0.9375rem] font-semibold text-evidence">Evaluation measures</dt>
               <dd className="m-0 mt-2 leading-snug">{r.measures.join('; ')}</dd>
             </div>
@@ -80,15 +80,15 @@ export function Recommendations() {
           <table className="w-full border-collapse text-left text-ink">
             <thead>
               <tr className="text-[0.875rem] text-muted">
-                <th className="border-b border-ink pb-1 font-medium">Policy objective</th>
-                <th className="border-b border-ink pb-1 font-medium">Evaluation indicator</th>
+                <th className="pb-1 font-medium">Policy objective</th>
+                <th className="pb-1 font-medium">Evaluation indicator</th>
               </tr>
             </thead>
             <tbody>
               {evaluationIndicators.map(([o, i]) => (
                 <tr key={o}>
-                  <td className="border-b border-rule py-2 pr-4 font-semibold">{o}</td>
-                  <td className="border-b border-rule py-2">{i}</td>
+                  <td className="py-2 pr-4 font-semibold">{o}</td>
+                  <td className="py-2">{i}</td>
                 </tr>
               ))}
             </tbody>
@@ -101,7 +101,7 @@ export function Recommendations() {
 
 function Block({ title, items, tone = 'text-muted', right = false }: { title: string; items: string[]; tone?: string; right?: boolean }) {
   return (
-    <div className={`border-t border-rule py-5 first:border-t-0 md:[&:nth-child(2)]:border-t-0 ${right ? 'md:border-l md:pl-6' : 'md:pr-6'}`}>
+    <div className={`py-5 ${right ? 'md:pl-6' : 'md:pr-6'}`}>
       <dt className={`text-[0.9375rem] font-semibold ${tone}`}>{title}</dt>
       <dd className="m-0">
         <ul className="mt-2 space-y-1.5 leading-snug">

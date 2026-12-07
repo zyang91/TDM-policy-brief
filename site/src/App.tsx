@@ -2,6 +2,7 @@ import { MotionConfig } from 'framer-motion'
 import { lazy, Suspense } from 'react'
 import { CaseStudies } from './components/CaseStudies'
 import { Evidence } from './components/Evidence'
+import { FieldPhotos } from './components/FieldPhotos'
 import { Finance } from './components/Finance'
 import { Hero } from './components/Hero'
 import { Nav } from './components/Nav'
@@ -19,6 +20,7 @@ export default function App() {
       <Nav />
       <main id="main">
         <Hero />
+        <FieldPhotos />
         <Suspense fallback={<section id="fragmentation" className="min-h-screen border-t border-rule bg-white" aria-busy="true" />}>
           <StoryMap />
         </Suspense>
@@ -32,7 +34,7 @@ export default function App() {
         <Conclusion />
         <Sources />
       </main>
-      <footer className="border-t border-rule bg-paper-2">
+      <footer className="bg-paper-2">
         <div className="container grid gap-8 py-16 text-[0.9375rem] leading-relaxed text-ink-2 lg:grid-cols-12">
           <p className="font-serif text-[1.25rem] leading-snug text-ink lg:col-span-6">
             Integrate Employer Transportation Demand Management (TDM) Programs with Public Transportation in Bogotá, Colombia. An interactive policy
