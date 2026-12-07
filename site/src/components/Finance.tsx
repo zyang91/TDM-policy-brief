@@ -1,40 +1,80 @@
-import { ArrowDown, ArrowRight, Plus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { FlowDiagram, FlowLegend, type FlowEdge, type FlowLayout, type FlowNode } from './viz/FlowDiagram'
 import { ChapterHeader, Cite, DataLimitation, Figure, Section, StatusTag } from './ui'
 
-type Tone = 'field' | 'evidence' | 'accent' | 'seal' | 'hazard'
-const toneRule: Record<Tone, string> = {
-  field: 'border-field',
-  evidence: 'border-evidence',
-  accent: 'border-accent',
-  seal: 'border-seal',
-  hazard: 'border-hazard',
+const flowNodes: FlowNode[] = [
+  { id: 'fare', title: 'Fare revenue', sub: 'Paid by passengers', kind: 'existing' },
+  { id: 'fet', title: 'FET operating support', sub: 'COP 3.13 trillion transferred, 2025', kind: 'existing' },
+  { id: 'ops', title: 'SITP transit operations', sub: 'TransMilenio and zonal buses', kind: 'existing' },
+  { id: 'employer', title: 'Employer contributions', sub: 'From TDM and shuttle budgets', kind: 'proposed' },
+  { id: 'capital', title: 'Eligible public capital', sub: 'Where integration brings public benefit', kind: 'proposed' },
+  { id: 'shared', title: 'Shared feeder services', sub: 'Jointly procured, linked to stations', kind: 'proposed' },
+  { id: 'infra', title: 'Climate-resilient infrastructure', sub: 'Drainage, flood-resistant stations, shade', kind: 'proposed' },
+]
+const flowEdges: FlowEdge[] = [
+  { id: 'fare-ops', from: 'fare', to: 'ops', status: 'existing' },
+  { id: 'fet-ops', from: 'fet', to: 'ops', status: 'existing' },
+  { id: 'emp-shared', from: 'employer', to: 'shared', status: 'proposed', label: 'Shuttle budgets' },
+  { id: 'shared-infra', from: 'shared', to: 'infra', status: 'proposed', label: 'Verified savings, if any' },
+  { id: 'emp-infra', from: 'employer', to: 'infra', status: 'proposed', label: 'Contributions' },
+  { id: 'cap-infra', from: 'capital', to: 'infra', status: 'proposed', label: 'Eligible capital' },
+]
+const wideLayout: FlowLayout = {
+  width: 960,
+  height: 420,
+  dir: 'h',
+  pos: {
+    fare: { x: 0, y: 28, w: 220, h: 62 },
+    fet: { x: 0, y: 108, w: 220, h: 62 },
+    ops: { x: 370, y: 68, w: 220, h: 62 },
+    employer: { x: 0, y: 248, w: 220, h: 62 },
+    capital: { x: 0, y: 346, w: 220, h: 62 },
+    shared: { x: 370, y: 232, w: 220, h: 62 },
+    infra: { x: 740, y: 300, w: 220, h: 72 },
+  },
+  routes: {
+    'emp-shared': { label: [295, 258] },
+    'shared-infra': { toOff: -18, label: [602, 250], anchor: 'start' },
+    'emp-infra': { c1: [470, 330], c2: [600, 336], label: [480, 340] },
+    'cap-infra': { toOff: 22, label: [480, 392] },
+  },
+  dividers: [{ x1: 0, y1: 206, x2: 960, y2: 206 }],
+  notes: [
+    { x: 0, y: 14, text: 'Today: operating account', weight: 600 },
+    { x: 0, y: 232, text: 'Proposed: partnership account', weight: 600 },
+    { x: 960, y: 196, text: 'The FET covers the operating gap only. It does not flow to capital.', anchor: 'end', tone: 'hazard' },
+  ],
 }
-
-/** One term of a financing flow: a coloured top rule, never a box. */
-function Term({ title, sub, children, tone, dashed = false }: { title: string; sub?: string; children?: ReactNode; tone: Tone; dashed?: boolean }) {
-  return (
-    <div className={`min-w-0 flex-1 border-t-2 pt-3 ${toneRule[tone]} ${dashed ? 'border-dashed' : ''}`}>
-      <p className="font-semibold text-ink">{title}</p>
-      {sub && <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted">{sub}</p>}
-      {children && <div className="mt-3 text-[0.9375rem] leading-snug">{children}</div>}
-    </div>
-  )
+const narrowLayout: FlowLayout = {
+  width: 360,
+  height: 660,
+  dir: 'v',
+  pos: {
+    fare: { x: 0, y: 24, w: 170, h: 70 },
+    fet: { x: 190, y: 24, w: 170, h: 84 },
+    ops: { x: 70, y: 146, w: 220, h: 64 },
+    employer: { x: 0, y: 312, w: 170, h: 84 },
+    capital: { x: 190, y: 312, w: 170, h: 84 },
+    shared: { x: 0, y: 444, w: 170, h: 84 },
+    infra: { x: 90, y: 572, w: 270, h: 72 },
+  },
+  routes: {
+    'fare-ops': { toOff: -50 },
+    'fet-ops': { toOff: 50 },
+    'emp-shared': { hideLabel: true },
+    'shared-infra': { toOff: -70, hideLabel: true },
+    'emp-infra': { fromOff: 70, toOff: 10, c1: [160, 470], c2: [225, 520], hideLabel: true },
+    'cap-infra': { toOff: 80, hideLabel: true },
+  },
+  dividers: [{ x1: 0, y1: 270, x2: 360, y2: 270 }],
+  notes: [
+    { x: 0, y: 14, text: 'Today: operating account', weight: 600 },
+    { x: 180, y: 238, text: 'The FET covers the operating gap only;', anchor: 'middle', tone: 'hazard' },
+    { x: 180, y: 254, text: 'it does not flow to capital.', anchor: 'middle', tone: 'hazard' },
+    { x: 0, y: 298, text: 'Proposed: partnership account', weight: 600 },
+  ],
 }
-
-const Op = ({ plus = false }: { plus?: boolean }) => (
-  <div aria-hidden className="flex shrink-0 items-center justify-center py-2 text-muted md:px-3 md:pt-3 md:pb-0">
-    {plus ? <Plus className="size-4" /> : (
-      <>
-        <ArrowRight className="hidden size-4 md:block" />
-        <ArrowDown className="size-4 md:hidden" />
-      </>
-    )}
-  </div>
-)
 
 export function Finance() {
-  const [showProposed, setShowProposed] = useState(false)
   return (
     <Section id="finance">
       {/* Statement: the brief's position, set once, large */}
@@ -54,8 +94,8 @@ export function Finance() {
           lede="Transit connects residents to jobs with less carbon than cars. Its operating costs keep rising, budgets are tight, and climate hazards add new needs."
         />
 
-        <div className="grid gap-16 lg:grid-cols-12 lg:gap-8">
-          <div className="prose-brief lg:col-span-5">
+        <div className="prose-brief grid gap-12 text-[1.0625rem] lg:grid-cols-3 lg:gap-8">
+          <div>
             <h3 className="text-title mb-4">Public transit and urban development</h3>
             <p>
               Public transportation gives residents, especially low-income residents, access to jobs, education and essential services while
@@ -65,112 +105,52 @@ export function Finance() {
               Bogotá has invested heavily in TransMilenio, the Integrated Public Transportation System (SITP) and the Metro now under construction.
               Keeping that network running means balancing affordable fares and service quality against growing operating costs and new projects.
             </p>
-
-            <h3 className="text-title mt-12 mb-4">The Fare Stabilization Fund</h3>
+          </div>
+          <div>
+            <h3 className="text-title mb-4">The Fare Stabilization Fund</h3>
             <p>
               The system relies on fares and public support. The <em>Fondo de Estabilización Tarifaria</em> (FET) covers the difference between
               operating costs and fare revenue. In the 2025 reporting period the Secretaría Distrital de Movilidad transferred{' '}
               <strong className="tabular font-semibold">COP 3,133,588,134,019</strong>, about COP 3.13 trillion, through the FET{' '}
               <Cite id="sdm2026a" loc="p. 19" />.
             </p>
-
-            <h3 className="text-title mt-12 mb-4">Climate-related risks</h3>
+          </div>
+          <div>
+            <h3 className="text-title mb-4">Climate-related risks</h3>
             <p>
               The city’s Climate Risk Assessment names flooding, landslides, torrential floods and urban heat islands among its major hazards{' '}
               <Cite id="sda2023" />. Transit may need drainage, flood-resistant stations, safer pedestrian access and shaded stops: investments that
               return little revenue, so new revenue sources could help pay for them.
             </p>
           </div>
+        </div>
 
-          <div className="lg:col-span-7">
-            <Figure
-              label="Figure 2.1"
-              title="How operating and capital needs are paid for"
-              meta="Structure of financing flows in the SITP. Amounts appear only where documented, in Colombian pesos for 2025."
-              desc="Diagram. Operating account: fare revenue plus the Fare Stabilization Fund (FET) pay SITP operating costs; FET transfers totalled COP 3.13 trillion in the 2025 reporting period. Capital account: public capital budgets fund infrastructure; climate adaptation needs add to capital demand. An optional proposed flow shows employer contributions and verified savings feeding climate-resilient reinvestment."
-              interpretation={
-                <>
-                  Operating subsidies and capital investment are separate accounts with separate rules. The FET is already a large recurring transfer,
-                  and climate adaptation adds capital needs that bring in little fare revenue. The brief proposes a <em>new</em> channel, not a
-                  reallocation of the FET.
-                </>
-              }
-              note={
-                <>
-                  <p>
-                    FET amount: <Cite id="sdm2026a" loc="p. 19, Project 7975" paren={false} />, “durante este periodo se giró un total de
-                    $3.133.588.134.019”. Units: Colombian pesos, nominal. Period: the 2025 reporting year (vigencia).
-                  </p>
-                  <p>
-                    Fare revenue, total operating cost and capital budgets are <strong>not quantified</strong> here: verified figures for the same year
-                    were not compiled for this site. Nothing in the diagram is drawn to scale.
-                  </p>
-                </>
-              }
-            >
-              <div className="space-y-10">
-                <div>
-                  <p className="mb-4 text-[0.9375rem] font-semibold text-field">Operating account</p>
-                  <div className="flex flex-col md:flex-row">
-                    <Term title="Fare revenue" sub="Paid by passengers" tone="accent">
-                      <span className="text-muted italic">Not shown: no verified figure</span>
-                    </Term>
-                    <Op plus />
-                    <Term title="FET transfers" sub="District public support" tone="field">
-                      <span className="tabular block font-serif text-[1.75rem] leading-none font-medium text-field">COP 3.13 trillion</span>
-                      <span className="mt-1 block text-muted">transferred in the 2025 reporting period</span>
-                    </Term>
-                    <Op />
-                    <Term title="SITP operating costs" sub="Covered by fares and the FET" tone="evidence" />
-                  </div>
-                </div>
-
-                <p className="border-y border-hazard/40 py-2 text-center text-[0.9375rem] text-hazard">Separate budget rules: these accounts are not freely interchangeable</p>
-
-                <div>
-                  <p className="mb-4 text-[0.9375rem] font-semibold text-field">Capital account</p>
-                  <div className="flex flex-col md:flex-row">
-                    <Term title="Public capital budgets" sub="BRT, SITP and Metro investment" tone="field">
-                      <span className="text-muted italic">Not quantified here</span>
-                    </Term>
-                    <Op />
-                    <Term title="Infrastructure" sub="Corridors, stations, access" tone="evidence" />
-                    <Op plus />
-                    <Term title="Climate adaptation" sub="Drainage, flood-resistant stations, shade" tone="hazard">
-                      <span className="text-muted">Little revenue in return</span>
-                    </Term>
-                  </div>
-                </div>
-
-                <div className="no-print">
-                  <button
-                    type="button"
-                    aria-pressed={showProposed}
-                    onClick={() => setShowProposed((v) => !v)}
-                    className={`inline-flex min-h-11 items-center rounded-[2px] border px-4 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-200 ${
-                      showProposed ? 'border-seal bg-seal text-field-2' : 'border-seal-ink text-seal-ink hover:bg-seal-soft'
-                    }`}
-                  >
-                    {showProposed ? 'Hide the proposed channel' : 'Add the proposed channel'}
-                  </button>
-                </div>
-                {showProposed && (
-                  <div>
-                    <p className="mb-4 flex items-center gap-3 text-[0.9375rem] font-semibold text-seal-ink">
-                      Proposed account <StatusTag s="proposed" />
-                    </p>
-                    <div className="flex flex-col md:flex-row">
-                      <Term title="Employer contributions" sub="From existing TDM and shuttle budgets" tone="seal" dashed />
-                      <Op plus />
-                      <Term title="Verified savings" sub="Only if integration produces them" tone="seal" dashed />
-                      <Op />
-                      <Term title="Climate-resilient reinvestment" sub="Chapter 5, stage 4" tone="seal" dashed />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </Figure>
-          </div>
+        <div className="mt-[var(--section-gap-s)]">
+          <Figure
+            id="fig-financing"
+            label="Figure 1"
+            title="Who pays for what, today and under the proposal"
+            desc="Flow diagram. Today: fare revenue and the Fare Stabilization Fund (FET), which transferred COP 3.13 trillion in 2025, pay for SITP transit operations. The FET covers the operating gap only and does not flow to capital. Proposed: employer contributions fund shared feeder services and climate-resilient infrastructure; verified savings from shared services, if any, and eligible public capital also go to that infrastructure."
+            takeaway="Fares and the FET pay for operations today. The proposal adds a separate channel for employer money, any verified savings and eligible public capital, without moving the FET into capital."
+            note={
+              <>
+                <p>
+                  FET amount: <Cite id="sdm2026a" loc="p. 19, Project 7975" paren={false} />, “durante este periodo se giró un total de
+                  $3.133.588.134.019”, Colombian pesos, 2025 reporting year. It is the only amount shown because it is the only one verified for this
+                  site; fare revenue and capital budgets are not quantified.
+                </p>
+                <p>
+                  Solid arrows are flows that exist today; dashed arrows are the brief’s proposal (chapter 5). Arrows show the direction of money, not
+                  its size. Whether shared services produce savings has not been established.
+                </p>
+              </>
+            }
+          >
+            <FlowLegend />
+            <div className="mt-5">
+              <FlowDiagram label="Financing flows today and under the proposal" nodes={flowNodes} edges={flowEdges} wide={wideLayout} narrow={narrowLayout} />
+            </div>
+          </Figure>
         </div>
 
         {/* Targets: figures parted by hairlines */}

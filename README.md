@@ -4,7 +4,7 @@ A scroll-driven, research-based StoryMap built from the policy brief
 `policy-brief.docx` (the authoritative source for the argument).
 
 **Stack:** React 19 + TypeScript · Vite · Tailwind CSS v4 (mapped onto Hallmark tokens in `site/src/styles/tokens.css`) · MapLibre GL JS ·
-Recharts · Framer Motion · Lucide icons. Fully static — no backend, keys or paid APIs.
+hand-built SVG charts · Framer Motion · Lucide icons. Fully static — no backend, keys or paid APIs.
 
 ## Run locally
 
@@ -51,7 +51,7 @@ site/
 ## Chapters
 
 1 Introduction · 2 Why transportation finance matters · 3 Fragmented system (sticky scroll map) ·
-4 Evidence (Charts A–C) · 5 Partnership framework (interactive four-stage diagram) ·
+4 Evidence (an indicator panel, figures 2 and 3) · 5 Partnership framework (interactive four-stage diagram) ·
 6 Financing scenario simulator · 7 Case studies · 8 Recommendations · 9 Timeline ·
 Conclusion · 10 Sources & methodology. Every claim carries a label: *existing policy*,
 *documented outcome*, *empirical research*, *policy target*, *proposed reform* or *hypothetical scenario*.
@@ -79,6 +79,17 @@ Conclusion · 10 Sources & methodology. Every claim carries a label: *existing p
 employer shuttle routes, climate-hazard map layers. Employment districts on the map are approximate, hand-placed
 reference points; the dashed feeder links are computed straight lines to the nearest station and are labelled hypothetical.
 The simulator's defaults are illustrative, not fiscal data.
+
+## Figures
+
+Five numbered figures, each with a title, the visual, a one-line takeaway and a collapsible source note:
+1. Who pays for what (financing flows; existing solid, proposed dashed; the FET stays in operations).
+2. What the research attributes to each reform (Bonilla 2025 joint estimate; Rodríguez et al. 2017 access findings).
+3. Climate hazards against transit assets (a conceptual matrix, not a risk score).
+4. How the partnership would work (four stages as one cycle with a detail panel).
+5. Where the money would go (a proportional flow driven by the simulator's hypothetical inputs).
+
+Chart colours (`--chart-public`, `--chart-private`, `--chart-savings` in `tokens.css`) were checked with a colour-vision validator.
 
 ## Review: accessibility and responsiveness
 

@@ -117,42 +117,40 @@ export function Section({
   )
 }
 
-/** Figure: title and scope, the graphic, a reading of it, and its source. No box: a rule opens it. */
+/**
+ * Figure: a concise title, the visual, one short takeaway, and a collapsible
+ * source and method note. Numbered only when it is a real chart or diagram.
+ */
 export function Figure({
   label,
   title,
-  meta,
   children,
-  interpretation,
+  takeaway,
   note,
   desc,
+  id,
 }: {
-  label: string
+  label?: string
   title: string
-  meta: string
   children: ReactNode
-  interpretation: ReactNode
+  takeaway: ReactNode
   note: ReactNode
   desc?: string
+  id: string
 }) {
-  const descId = `${label.replace(/\s+/g, '-').toLowerCase()}-desc`
   return (
-    <figure className="m-0 border-t-2 border-ink pt-5" aria-describedby={desc ? descId : undefined}>
+    <figure className="m-0 border-t-2 border-ink pt-5" aria-describedby={desc ? `${id}-desc` : undefined}>
       <h3 className="text-title">
-        <span className="font-sans text-[0.8em] font-semibold text-muted">{label}. </span>
+        {label && <span className="font-sans text-[0.8em] font-semibold text-muted">{label}. </span>}
         {title}
       </h3>
-      <p className="mt-2 text-[0.9375rem] text-muted">{meta}</p>
       {desc && (
-        <p id={descId} className="sr-only">
+        <p id={`${id}-desc`} className="sr-only">
           {desc}
         </p>
       )}
-      <div className="mt-8">{children}</div>
-      <figcaption className="mt-8 max-w-[70ch] font-serif text-[1.0625rem] leading-relaxed text-ink">
-        <strong className="font-sans text-[0.9375rem] font-semibold">How to read it. </strong>
-        {interpretation}
-      </figcaption>
+      <div className="mt-6">{children}</div>
+      <figcaption className="mt-6 max-w-[68ch] text-[1.0625rem] leading-snug font-medium text-ink">{takeaway}</figcaption>
       <SourceNote>{note}</SourceNote>
     </figure>
   )

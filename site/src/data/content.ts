@@ -28,7 +28,7 @@ export const chapters = [
   { id: 'sources', n: 10, short: 'Sources & methods' },
 ] as const
 
-/* ---------- Chapter 4: employer TDM indicators (Chart A) ---------- */
+/* ---------- Chapter 4: employer TDM indicator panel ---------- */
 export const tdmIndicators = [
   {
     value: '45',
@@ -64,28 +64,17 @@ export const tdmIndicators = [
   },
 ]
 
-/* ---------- Chapter 4: climate hazards (Chart C) ---------- */
-export const hazards = [
-  {
-    name: 'Flooding',
-    transit: 'Station access and running ways can be interrupted; drainage capacity at stations and approaches becomes critical.',
-    response: 'Drainage systems; flood-resistant stations',
-  },
-  {
-    name: 'Torrential floods',
-    transit: 'Sudden flows along streams can damage crossings and corridors near watercourses.',
-    response: 'Drainage systems; protected crossings',
-  },
-  {
-    name: 'Landslides',
-    transit: 'Slope failures can block access roads and pedestrian routes to stops.',
-    response: 'Safer pedestrian access; slope-aware siting of stops',
-  },
-  {
-    name: 'Urban heat islands',
-    transit: 'Waiting at and walking to stops exposes riders to heat.',
-    response: 'Heat-protected bus waiting areas; shade on access routes',
-  },
+/* ---------- Chapter 4: hazard and infrastructure matrix (conceptual) ----------
+ * Rows are the hazards named in the Climate Risk Assessment (as cited in the
+ * brief). Columns are the transit assets the brief names. A link is drawn only
+ * where the brief names the adaptation investment; it is not a risk score.
+ */
+export const matrixAssets = ['Stations', 'Drainage', 'Pedestrian access', 'Waiting areas'] as const
+export const matrixHazards: { hazard: string; links: Partial<Record<(typeof matrixAssets)[number], string>> }[] = [
+  { hazard: 'Flooding', links: { Stations: 'Flood-resistant stations', Drainage: 'Drainage systems' } },
+  { hazard: 'Torrential floods', links: { Drainage: 'Drainage systems' } },
+  { hazard: 'Landslides', links: { 'Pedestrian access': 'Safer pedestrian access' } },
+  { hazard: 'Urban heat islands', links: { 'Waiting areas': 'Heat-protected waiting areas' } },
 ]
 
 /* ---------- Chapter 5: the four-stage framework ---------- */

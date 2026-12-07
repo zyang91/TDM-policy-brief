@@ -1,6 +1,6 @@
 import { RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { FundingFlow } from './viz/FundingFlow'
 import { ChapterHeader, DataLimitation, Section, SourceNote, StatusTag } from './ui'
 
 /**
@@ -41,7 +41,6 @@ export function Simulator() {
     return { P, S, M, R, total, publicShare: total ? M / total : 0, privateShare: total ? P / total : 0, savingsShare: total ? R / total : 0 }
   }, [v])
 
-  const chartData = [{ name: 'Infrastructure pool', private: r.P, public: r.M, savings: r.R }]
 
   return (
     <Section id="simulator" surface="well">
@@ -109,67 +108,34 @@ export function Simulator() {
           </div>
         </form>
 
-        {/* Outputs */}
-        <div className="flex flex-col lg:col-span-7" aria-live="polite">
+        {/* Results */}
+        <div className="flex flex-col self-start lg:sticky lg:top-24 lg:col-span-7" aria-live="polite">
           <div className="bg-field p-6 text-field-ink md:p-8">
-            <p className="text-[0.9375rem] text-field-muted">Resources potentially available for infrastructure, per year</p>
-            <p className="tabular mt-3 font-serif text-[clamp(2.75rem,3.5vw+1rem,4.5rem)] leading-none font-medium">{fmt(r.total)}</p>
-            <p className="mt-3 text-[0.9375rem] text-field-muted">Under these illustrative assumptions</p>
+            <p className="text-[0.9375rem] text-field-muted">Resources for infrastructure per year, hypothetical</p>
+            <p className="mt-3 font-serif text-[clamp(2.75rem,3.5vw+1rem,4.5rem)] leading-none font-medium">{fmt(r.total)}</p>
           </div>
 
-          <dl className="grid border-b border-rule sm:grid-cols-2">
-            <Out label="Total private contribution" value={fmt(r.P)} formula="employers × contribution" />
-            <Out
-              label="Net operating savings"
-              value={fmt(r.S)}
-              formula="avoidable − integration costs"
-              warn={r.S < 0 ? 'Integration costs exceed avoidable costs, so there are no savings to reinvest.' : undefined}
-              right
-            />
-            <Out label="Municipal match (public)" value={fmt(r.M)} formula="match % × private contribution" />
-            <Out label="Reinvested savings" value={fmt(r.R)} formula="reinvest % × max(net savings, 0)" right />
-          </dl>
-
-          <figure className="m-0 pt-8">
-            <figcaption className="font-semibold">Funding composition</figcaption>
-            <p className="text-[0.875rem] text-muted">Millions of Colombian pesos per year, illustrative scenario</p>
-            <div
-              className="mt-4 h-32"
-              role="img"
-              aria-label={`Composition: private ${Math.round(r.privateShare * 100)}%, public match ${Math.round(r.publicShare * 100)}%, reinvested savings ${Math.round(r.savingsShare * 100)}%.`}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} layout="vertical" margin={{ left: 0, right: 16, top: 4, bottom: 0 }}>
-                  <CartesianGrid horizontal={false} stroke="var(--color-rule)" />
-                  <XAxis type="number" tickFormatter={(n: number) => n.toLocaleString('en-US')} fontSize={12} stroke="var(--color-muted)" />
-                  <YAxis type="category" dataKey="name" hide />
-                  <Tooltip formatter={(n) => fmt(Number(n))} cursor={{ fill: 'var(--color-paper-3)' }} />
-                  <Bar dataKey="private" name="Private contributions" stackId="a" fill="var(--color-seal)" isAnimationActive={false} />
-                  <Bar dataKey="public" name="Municipal match" stackId="a" fill="var(--color-field)" isAnimationActive={false} />
-                  <Bar dataKey="savings" name="Reinvested net savings (mixed origin)" stackId="a" fill="var(--color-evidence)" isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
+          <figure className="m-0 border-t-2 border-ink pt-5 mt-8" aria-labelledby="fig-flow-title">
+            <h3 id="fig-flow-title" className="text-title">
+              <span className="font-sans text-[0.8em] font-semibold text-muted">Figure 5. </span>
+              Where the money would go
+            </h3>
+            <p className="mt-1 text-[0.875rem] text-muted">Millions of Colombian pesos per year. Band width is proportional to the amount.</p>
+            <div className="mt-6">
+              <FundingFlow privateAmt={r.P} publicAmt={r.M} savings={Math.max(r.S, 0)} reinvested={r.R} fmt={fmt} />
             </div>
-            <dl className="mt-4 grid grid-cols-3 border-t border-rule pt-3 text-[0.9375rem]">
-              <div>
-                <dt className="flex items-center gap-2 text-muted">
-                  <span aria-hidden className="inline-block size-3 bg-seal" /> Private
-                </dt>
-                <dd className="tabular m-0 mt-1 font-semibold">{Math.round(r.privateShare * 100)}%</dd>
-              </div>
-              <div className="border-l border-rule pl-4">
-                <dt className="flex items-center gap-2 text-muted">
-                  <span aria-hidden className="inline-block size-3 bg-field" /> Public match
-                </dt>
-                <dd className="tabular m-0 mt-1 font-semibold">{Math.round(r.publicShare * 100)}%</dd>
-              </div>
-              <div className="border-l border-rule pl-4">
-                <dt className="flex items-center gap-2 text-muted">
-                  <span aria-hidden className="inline-block size-3 bg-evidence" /> Reinvested savings
-                </dt>
-                <dd className="tabular m-0 mt-1 font-semibold">{Math.round(r.savingsShare * 100)}%</dd>
-              </div>
-            </dl>
+            {r.S < 0 && (
+              <p className="mt-4 text-[0.9375rem] font-medium text-hazard">
+                Integration costs exceed avoidable costs by {fmt(-r.S)}, so there are no savings to reinvest.
+              </p>
+            )}
+            <figcaption className="mt-5 text-[1.0625rem] leading-snug font-medium">
+              {r.total <= 0
+                ? 'Under these assumptions, nothing is available for infrastructure.'
+                : r.P > r.M + r.R
+                  ? 'Under these assumptions, employer contributions supply most of the pool.'
+                  : 'Under these assumptions, public money and savings supply at least half of the pool.'}
+            </figcaption>
           </figure>
         </div>
       </div>
@@ -207,16 +173,5 @@ export function Simulator() {
         </div>
       </div>
     </Section>
-  )
-}
-
-function Out({ label, value, formula, warn, right = false }: { label: string; value: string; formula: string; warn?: string; right?: boolean }) {
-  return (
-    <div className={`border-t border-rule py-5 ${right ? 'sm:border-l sm:pl-6' : 'sm:pr-6'}`}>
-      <dt className="text-[0.9375rem] text-muted">{label}</dt>
-      <dd className={`tabular m-0 mt-1 font-serif text-[1.75rem] leading-tight font-medium ${warn ? 'text-hazard' : 'text-field'}`}>{value}</dd>
-      <dd className="m-0 mt-1 font-mono text-[0.8125rem] text-muted">{formula}</dd>
-      {warn && <dd className="m-0 mt-2 text-[0.875rem] text-hazard">{warn}</dd>}
-    </div>
   )
 }

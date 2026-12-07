@@ -1,42 +1,64 @@
-import { hazards, tdmIndicators } from '../data/content'
+import { matrixAssets, matrixHazards, tdmIndicators } from '../data/content'
 import { sourceById } from '../data/sources'
-import { ChapterHeader, Cite, DataLimitation, Figure, Section, StatusTag } from './ui'
+import { ChapterHeader, Cite, Figure, Section, StatusTag } from './ui'
+import { FlowDiagram, type FlowEdge, type FlowLayout, type FlowNode } from './viz/FlowDiagram'
 
-type Cell = { level: 'strong' | 'mixed' | 'limited' | 'none'; text: string }
-const matrix: { component: string; note: string; cells: Cell[] }[] = [
-  {
-    component: 'Fleet replacement',
-    note: 'Newer vehicle technology replacing older buses',
-    cells: [
-      { level: 'mixed', text: 'Contributes, but not separated from the reform in the estimate' },
-      { level: 'none', text: 'Not assessed' },
-      { level: 'none', text: 'Not assessed' },
-    ],
-  },
-  {
-    component: 'SITP network integration',
-    note: 'Formalised, restructured zonal routes; integrated fare',
-    cells: [
-      { level: 'mixed', text: 'Contributes, in a joint estimate with the fleet change' },
-      { level: 'limited', text: 'Limited gains in employment accessibility' },
-      { level: 'mixed', text: 'Integrated fare raised affordable access on the periphery and in the south against traditional buses; overall affordable access fell' },
-    ],
-  },
-  {
-    component: 'TransMilenio expansion',
-    note: 'New trunk corridors and higher BRT speeds',
-    cells: [
-      { level: 'none', text: 'Not assessed in these studies' },
-      { level: 'strong', text: 'Most of the accessibility improvement' },
-      { level: 'none', text: 'Not separately assessed' },
-    ],
-  },
+/* ---------- Research findings: what the studies attribute to which reform ---------- */
+const researchNodes: FlowNode[] = [
+  { id: 'sitp', title: 'Bus reform: traditional buses to SITP', sub: 'New fleet and integrated network, measured together', kind: 'existing' },
+  { id: 'tm', title: 'TransMilenio expansion', sub: 'New trunk corridors, faster BRT', kind: 'existing' },
+  { id: 'air', title: 'Air quality and health', sub: '−21 μg/m³ pollution; +1.4 years life expectancy', kind: 'outcome' },
+  { id: 'jobs', title: 'Access to jobs by transit', sub: 'Mostly from TransMilenio; small from SITP', kind: 'outcome' },
+  { id: 'afford', title: 'Access within a fare budget', sub: 'Up on the periphery and in the south; down overall', kind: 'outcome' },
+  { id: 'iep', title: 'Proposed employer-transit partnership', sub: 'No estimated effects; a pilot would measure them', kind: 'proposed' },
 ]
-const levelStyle: Record<Cell['level'], string> = {
-  strong: 'bg-evidence text-field-ink font-medium',
-  mixed: 'bg-evidence-soft text-ink',
-  limited: 'bg-seal-soft text-ink',
-  none: 'text-muted italic',
+const researchEdges: FlowEdge[] = [
+  { id: 'sitp-air', from: 'sitp', to: 'air', status: 'existing', weight: 2.25, label: 'Estimated joint effect' },
+  { id: 'sitp-jobs', from: 'sitp', to: 'jobs', status: 'existing', weight: 1.25, label: 'Limited' },
+  { id: 'sitp-afford', from: 'sitp', to: 'afford', status: 'existing', weight: 2.25, label: 'Mixed' },
+  { id: 'tm-jobs', from: 'tm', to: 'jobs', status: 'existing', weight: 4, label: 'Most of the gain' },
+]
+const researchWide: FlowLayout = {
+  width: 960,
+  height: 400,
+  dir: 'h',
+  pos: {
+    sitp: { x: 0, y: 40, w: 270, h: 74 },
+    tm: { x: 0, y: 196, w: 270, h: 64 },
+    air: { x: 640, y: 10, w: 320, h: 66 },
+    afford: { x: 640, y: 104, w: 320, h: 66 },
+    jobs: { x: 640, y: 198, w: 320, h: 66 },
+    iep: { x: 0, y: 330, w: 400, h: 64 },
+  },
+  routes: {
+    'sitp-air': { fromOff: -20, label: [455, 44] },
+    'sitp-afford': { fromOff: 0, label: [455, 106] },
+    'sitp-jobs': { fromOff: 20, toOff: -14, label: [470, 178] },
+    'tm-jobs': { toOff: 12, label: [455, 252] },
+  },
+  dividers: [{ x1: 0, y1: 304, x2: 960, y2: 304 }],
+  notes: [{ x: 420, y: 368, text: 'Not connected: no study has estimated its effects yet.' }],
+}
+const researchNarrow: FlowLayout = {
+  width: 360,
+  height: 440,
+  dir: 'h',
+  pos: {
+    sitp: { x: 0, y: 16, w: 140, h: 150 },
+    tm: { x: 0, y: 214, w: 140, h: 96 },
+    air: { x: 182, y: 0, w: 178, h: 96 },
+    afford: { x: 182, y: 108, w: 178, h: 96 },
+    jobs: { x: 182, y: 216, w: 178, h: 96 },
+    iep: { x: 0, y: 366, w: 360, h: 66 },
+  },
+  routes: {
+    'sitp-air': { fromOff: -40, hideLabel: true },
+    'sitp-afford': { fromOff: 0, hideLabel: true },
+    'sitp-jobs': { fromOff: 40, toOff: -20, hideLabel: true },
+    'tm-jobs': { toOff: 20, hideLabel: true },
+  },
+  dividers: [{ x1: 0, y1: 334, x2: 360, y2: 334 }],
+  notes: [{ x: 0, y: 356, text: 'Proposed policy: not connected, no estimates yet', weight: 600 }],
 }
 
 export function Evidence() {
@@ -49,175 +71,159 @@ export function Evidence() {
       />
 
       <div className="space-y-[var(--section-gap-s)]">
-        {/* Chart A */}
-        <Figure
-          label="Chart A"
-          title="Employer TDM programs today: Red Muévete Mejor and PIMS"
-          meta="Four separate indicators with different units and periods. They are not comparable on one scale."
-          desc="Four indicators: 45 PIMS approved in 2025; 26 sustainable mobility events or activities in 2025; more than 1,300 attendees at those events in 2025; about 600 member organisations in the Red Muévete Mejor network as of 27 November 2026."
-          interpretation={
-            <>
-              Employer engagement is real and growing, but these indicators measure <em>participation</em>: plans approved, events held, members
-              enrolled. None measures shared routes, ridership or money, which is why the brief argues current PIMS policy stops short of integration.
-            </>
-          }
-          note={
-            <>
-              <p>
-                2025 figures: <Cite id="sdm2026a" loc="p. 104" paren={false} />, “se aprobaron 45 Planes Integrales de Movilidad Sostenible, se llevaron
-                a cabo 26 eventos/actividades, donde asistieron más de 1.300 personas”. Network size: <Cite id="sdm2026b" paren={false} /> (“cerca de 600
-                organizaciones”).
-              </p>
-              <p>Attendance counts people at events, not employees covered by PIMS. Network membership is not the number of approved plans.</p>
-            </>
-          }
-        >
-          <dl className="grid sm:grid-cols-2 lg:grid-cols-4">
+        {/* Indicator panel: four separate measures, deliberately not on one scale */}
+        <section aria-labelledby="tdm-panel-title" className="border-t-2 border-ink pt-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h3 id="tdm-panel-title" className="text-title">
+              The employer mobility program today
+            </h3>
+            <StatusTag s="outcome" />
+          </div>
+          <dl className="mt-6 grid grid-cols-2 lg:grid-cols-4">
             {tdmIndicators.map((d, i) => (
               <div
                 key={d.unit}
-                className={`flex flex-col border-t border-rule py-6 sm:pr-6 lg:border-t-0 lg:py-0 ${i > 0 ? 'lg:border-l lg:pl-6' : ''} ${i % 2 === 1 ? 'sm:border-l sm:pl-6 lg:pl-6' : ''}`}
+                className={`flex flex-col border-rule py-4 ${i % 2 === 1 ? 'border-l pl-4 lg:pl-6' : 'pr-4 lg:pr-6'} ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l lg:pl-6' : ''}`}
               >
-                <dt className="order-2 mt-3 font-semibold">{d.unit}</dt>
-                <dd className="order-1 m-0 tabular font-serif text-[clamp(3rem,3vw+1.5rem,4.5rem)] leading-none font-medium text-field">{d.value}</dd>
-                <dd className="order-3 m-0 mt-2 text-[0.9375rem] leading-snug text-muted">{d.definition}</dd>
-                <dd className="order-4 m-0 mt-4 text-[0.8125rem] text-muted">
-                  {d.period}. {sourceById[d.source].cite}, {d.locator}.
+                <dt className="order-2 mt-2 leading-snug font-semibold">{d.unit}</dt>
+                <dd className="order-1 m-0 font-serif text-[clamp(2.25rem,2.5vw+1rem,3.25rem)] leading-none font-medium text-field">{d.value}</dd>
+                <dd className="order-3 m-0 mt-1 text-[0.875rem] leading-snug text-muted">
+                  {d.period}, {sourceById[d.source].cite}
                 </dd>
               </div>
             ))}
           </dl>
-          <p className="mt-6 flex items-center gap-2 text-[0.9375rem] text-muted">
-            All four: <StatusTag s="outcome" />
+          <p className="mt-4 max-w-[68ch] text-[1.0625rem] leading-snug font-medium">
+            Participation is growing, but every measure counts plans, events or members. None counts shared routes, riders or money.
           </p>
-        </Figure>
+          <details className="group mt-4 border-t border-rule pt-3 text-[0.9375rem] text-muted">
+            <summary className="cursor-pointer font-medium text-ink hover:text-accent">Source and definitions</summary>
+            <div className="mt-3 max-w-[70ch] space-y-2 leading-relaxed">
+              <p>
+                2025 figures: <Cite id="sdm2026a" loc="p. 104" paren={false} />, “se aprobaron 45 Planes Integrales de Movilidad Sostenible, se llevaron a
+                cabo 26 eventos/actividades, donde asistieron más de 1.300 personas”. Network size: <Cite id="sdm2026b" paren={false} /> (“cerca de 600
+                organizaciones”).
+              </p>
+              <p>
+                The four numbers measure different things (plans, events, attendees, member organisations) over different periods, so they are not
+                compared on a common scale. Attendance is not the number of employees covered by PIMS.
+              </p>
+            </div>
+          </details>
+        </section>
 
-        {/* Chart B */}
+        {/* Figure 2: research findings */}
         <Figure
-          label="Chart B"
-          title="Transit reform and environmental outcomes"
-          meta="Estimated effects of the move from traditional buses to the SITP in Bogotá, from peer-reviewed studies."
-          desc="Two headline estimates from Bonilla 2025: air pollution concentrations fell by 21 micrograms per cubic metre, and life expectancy rose by 1.4 years. A table attributes outcomes to fleet replacement, SITP network integration and TransMilenio expansion based on Bonilla 2025 and Rodríguez et al. 2017."
-          interpretation={
-            <>
-              The SITP transition coincided with large air-quality and health gains, but these reflect new vehicle technology <em>as well as</em> reform.
-              Accessibility gains came mostly from TransMilenio expansion, not bus integration. Integration can improve environmental performance; network
-              expansion is needed to improve access.
-            </>
-          }
+          id="fig-research"
+          label="Figure 2"
+          title="What the research attributes to each reform"
+          desc="Diagram. The bus reform from traditional buses to the SITP, with fleet change and network integration measured together, is linked to a large joint improvement in air quality and health (minus 21 micrograms per cubic metre of pollution, plus 1.4 years of life expectancy), a limited gain in access to jobs, and a mixed change in access within a fare budget (up on the periphery and in the south, down overall). TransMilenio expansion is linked to most of the gain in access to jobs. The proposed employer-transit partnership is not connected to any outcome because its effects have not been estimated."
+          takeaway="The bus reform came with air-quality and health gains, while access to jobs improved mostly through TransMilenio expansion. The partnership’s effects are not yet known."
           note={
             <>
               <p>
-                Headline estimates: <Cite id="bonilla2025" paren={false} />, as reported in the policy brief. The abstract could not be retrieved
-                automatically during the build; the pollutant and study period are <strong>flagged for the author to confirm</strong>.
+                Air quality and health: <Cite id="bonilla2025" paren={false} />, as reported in the brief. The estimate covers the whole transition, so
+                the new fleet and network integration are not separated; the pollutant and study period are flagged for the author to confirm.
               </p>
               <p>
-                Accessibility findings: <Cite id="rodriguez2017" paren={false} /> (abstract verified).
+                Access findings: <Cite id="rodriguez2017" paren={false} /> (abstract verified). “Access within a fare budget” is the study’s affordable
+                accessibility measure.
               </p>
+              <p>Line weight is used only for access to jobs, where Rodríguez et al. compare the two reforms: most of the gain against a limited gain. It is qualitative; other lines are drawn at a standard weight.</p>
             </>
           }
         >
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-4">
-              <div className="border-b border-rule pb-6">
-                <p className="tabular font-serif text-[clamp(3rem,3vw+1.5rem,4.5rem)] leading-none font-medium text-field">
-                  −21 <span className="text-[0.45em]">μg/m³</span>
-                </p>
-                <p className="mt-3 max-w-[32ch] text-[0.9375rem] leading-snug">Fall in air-pollution concentrations linked to the traditional-bus to SITP transition</p>
-              </div>
-              <div className="pt-6">
-                <p className="tabular font-serif text-[clamp(3rem,3vw+1.5rem,4.5rem)] leading-none font-medium text-field">
-                  +1.4 <span className="text-[0.45em]">years</span>
-                </p>
-                <p className="mt-3 max-w-[32ch] text-[0.9375rem] leading-snug">Estimated gain in life expectancy</p>
-              </div>
-              <div className="mt-6 text-[0.8125rem] leading-snug text-muted">
-                <StatusTag s="research" />
-                <p className="mt-2">
-                  Source: <Cite id="bonilla2025" paren={false} />. Both figures combine the fleet change and the reform.
-                </p>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto lg:col-span-8">
-              <table className="w-full min-w-[600px] border-collapse text-left text-[0.9375rem]">
-                <caption className="mb-4 text-left font-semibold text-ink">What the evidence attributes to each part of the reform</caption>
-                <thead>
-                  <tr className="text-[0.875rem] text-muted">
-                    <th scope="col" className="w-[28%] border-b border-ink pb-2 font-medium">Reform component</th>
-                    <th scope="col" className="border-b border-ink pb-2 font-medium">Air quality and health</th>
-                    <th scope="col" className="border-b border-ink pb-2 font-medium">Employment accessibility</th>
-                    <th scope="col" className="border-b border-ink pb-2 font-medium">Affordable accessibility</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {matrix.map((r) => (
-                    <tr key={r.component} className="align-top">
-                      <th scope="row" className="border-b border-rule py-3 pr-4 font-normal">
-                        <span className="font-semibold text-ink">{r.component}</span>
-                        <span className="mt-0.5 block text-[0.8125rem] text-muted">{r.note}</span>
-                      </th>
-                      {r.cells.map((c, i) => (
-                        <td key={i} className="border-b border-rule px-1 py-2">
-                          <div className={`p-2.5 leading-snug ${levelStyle[c.level]}`}>{c.text}</div>
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-3 text-[0.8125rem] text-muted">
-                Air quality: <Cite id="bonilla2025" paren={false} />. Accessibility: <Cite id="rodriguez2017" paren={false} />.
-              </p>
-            </div>
-          </div>
+          <ul className="mb-5 flex flex-wrap gap-x-6 gap-y-2 text-[0.875rem] text-ink-2">
+            <li className="flex items-center gap-2">
+              <svg aria-hidden width="34" height="10">
+                <line x1="0" y1="5" x2="34" y2="5" stroke="var(--color-field)" strokeWidth="4" />
+              </svg>
+              Most of the gain
+            </li>
+            <li className="flex items-center gap-2">
+              <svg aria-hidden width="34" height="10">
+                <line x1="0" y1="5" x2="34" y2="5" stroke="var(--color-field)" strokeWidth="1.25" />
+              </svg>
+              Limited gain
+            </li>
+            <li className="flex items-center gap-2">
+              <svg aria-hidden width="20" height="14">
+                <rect x="1" y="1" width="18" height="12" rx="2" fill="var(--color-seal-soft)" stroke="var(--color-seal-ink)" strokeDasharray="4 3" />
+              </svg>
+              Proposed policy, no estimate
+            </li>
+          </ul>
+          <FlowDiagram label="Research findings by reform" nodes={researchNodes} edges={researchEdges} wide={researchWide} narrow={researchNarrow} />
         </Figure>
 
-        {/* Chart C */}
+        {/* Figure 3: hazard and infrastructure matrix */}
         <Figure
-          label="Chart C"
-          title="Mobility and climate risks"
-          meta="Major climate hazards identified for Bogotá in the 2023 Climate Risk Assessment. Qualitative."
-          desc="Four hazards identified by the Secretaría Distrital de Ambiente: flooding, torrential floods, landslides and urban heat islands, each with its relevance to transit access and the infrastructure response named in the brief."
-          interpretation={
+          id="fig-hazards"
+          label="Figure 3"
+          title="Climate hazards and the transit assets they put at risk"
+          desc="Conceptual matrix of four hazards against four transit assets. Flooding: stations (flood-resistant stations) and drainage (drainage systems). Torrential floods: drainage (drainage systems). Landslides: pedestrian access (safer pedestrian access). Urban heat islands: waiting areas (heat-protected waiting areas)."
+          takeaway="Each hazard points to a specific asset and investment, which is where the proposed reinvestment would go first."
+          note={
             <>
-              Each hazard maps to a specific transit asset: drainage, stations, pedestrian access, waiting areas. These are the investments the proposed
-              reinvestment mechanism (stage 4) would prioritise, by climate exposure, demand, condition and equitable access.
+              <p>
+                Conceptual, not a risk score. Hazards: <Cite id="sda2023" paren={false} />, as cited in the brief (the page could not be reached during the
+                build). Investments: the brief. The brief lists hazards and investments separately; pairing them here is this site’s reading.
+              </p>
+              <p>No geo-referenced hazard layer was verified, so the map in chapter 3 has no risk overlay.</p>
             </>
           }
-          note={
-            <p>
-              Hazard list: <Cite id="sda2023" paren={false} />, as reported in the brief (the page could not be reached during the build and is flagged for
-              review). Infrastructure responses: the policy brief. The relevance to transit access is this site’s interpretation.
-            </p>
-          }
         >
-          <table className="w-full border-collapse text-left">
-            <thead className="sr-only md:not-sr-only">
-              <tr className="text-[0.875rem] text-muted">
-                <th scope="col" className="w-[24%] border-b border-ink pb-2 font-medium">Hazard</th>
-                <th scope="col" className="border-b border-ink pb-2 font-medium">Relevance to transit access</th>
-                <th scope="col" className="w-[34%] border-b border-ink pb-2 font-medium">Response named in the brief</th>
-              </tr>
-            </thead>
-            <tbody>
-              {hazards.map((h) => (
-                <tr key={h.name} className="block border-b border-rule py-4 md:table-row md:py-0">
-                  <th scope="row" className="block pr-6 font-serif text-[1.375rem] font-medium text-hazard md:table-cell md:py-5 md:align-top">
-                    {h.name}
-                  </th>
-                  <td className="block pt-1 pr-6 leading-snug md:table-cell md:py-5 md:align-top">{h.transit}</td>
-                  <td className="block pt-1 leading-snug font-semibold text-field md:table-cell md:py-5 md:align-top">{h.response}</td>
-                </tr>
+          <p className="mb-4 text-[0.875rem] text-muted">Conceptual matrix: a filled cell names the adaptation investment from the brief.</p>
+
+          {/* Wide: a real grid */}
+          <div className="hidden md:block" role="table" aria-label="Hazards against transit assets">
+            <div role="row" className="grid grid-cols-[minmax(0,1.1fr)_repeat(4,minmax(0,1fr))] gap-1 text-[0.875rem] text-muted">
+              <span role="columnheader" className="border-b border-ink pb-2 font-medium">
+                Hazard
+              </span>
+              {matrixAssets.map((a) => (
+                <span key={a} role="columnheader" className="border-b border-ink pb-2 font-medium">
+                  {a}
+                </span>
               ))}
-            </tbody>
-          </table>
-          <div className="mt-8">
-            <DataLimitation>
-              No geo-referenced hazard layer (flood, landslide or heat zones) was verified for this site, so no risk overlay is added to the map. A future
-              version could add official layers from IDECA or IDIGER once their licences and dates are checked.
-            </DataLimitation>
+            </div>
+            {matrixHazards.map((h) => (
+              <div key={h.hazard} role="row" className="mt-1 grid grid-cols-[minmax(0,1.1fr)_repeat(4,minmax(0,1fr))] gap-1">
+                <span role="rowheader" className="flex items-center font-serif text-[1.25rem] font-medium text-hazard">
+                  {h.hazard}
+                </span>
+                {matrixAssets.map((a) => {
+                  const v = h.links[a]
+                  return (
+                    <span
+                      key={a}
+                      role="cell"
+                      className={`flex min-h-16 items-center px-3 py-2 text-[0.9375rem] leading-snug ${v ? 'bg-hazard-soft font-semibold text-ink' : 'border border-dashed border-rule'}`}
+                    >
+                      {v ?? <span className="sr-only">No link</span>}
+                    </span>
+                  )
+                })}
+              </div>
+            ))}
           </div>
+
+          {/* Narrow: one block per hazard, links only */}
+          <ul className="md:hidden">
+            {matrixHazards.map((h) => (
+              <li key={h.hazard} className="border-t border-rule py-3">
+                <p className="font-serif text-[1.125rem] font-medium text-hazard">{h.hazard}</p>
+                <ul className="mt-1 space-y-1">
+                  {Object.entries(h.links).map(([asset, inv]) => (
+                    <li key={asset} className="flex flex-wrap items-baseline gap-x-2 text-[0.9375rem]">
+                      <span className="text-muted">{asset}:</span>
+                      <span className="bg-hazard-soft px-1.5 font-semibold">{inv}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </Figure>
 
         <div className="grid gap-6 border-t border-rule pt-10 lg:grid-cols-12 lg:gap-8">

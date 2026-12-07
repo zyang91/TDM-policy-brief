@@ -36,6 +36,7 @@
   --color-seal-ink: var(--color-seal-ink);
   --color-seal-soft: var(--color-seal-soft);
   --color-hazard: var(--color-hazard);
+  --color-hazard-soft: var(--color-hazard-soft);
   --font-serif: var(--font-display);
   --font-sans: var(--font-body);
   --text-display: var(--text-display);

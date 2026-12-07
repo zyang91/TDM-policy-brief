@@ -18,10 +18,15 @@
   --color-field: oklch(35.3% 0.081 251); --color-field-2: oklch(28% 0.064 251); --color-field-ink: oklch(96.5% 0.008 240); --color-field-muted: oklch(80% 0.03 245);
   --color-evidence: oklch(52% 0.098 185); --color-evidence-soft: oklch(94% 0.025 185);
   --color-seal: oklch(77.5% 0.136 78); --color-seal-ink: oklch(48% 0.105 72); --color-seal-soft: oklch(95% 0.035 85);
-  --color-hazard: oklch(52% 0.135 34);
+  --color-hazard: oklch(52% 0.135 34); --color-hazard-soft: oklch(89% 0.06 34);
+  /* Chart categories, validated with the dataviz palette checks on the paper surface (CVD and normal-vision pass; gold needs visible labels) */
+  --chart-public: #1F6FA8; --chart-private: #E5AA42; --chart-savings: #1A9A8C; --chart-neutral: oklch(80% 0.012 244);
   --color-shadow: oklch(20% 0.02 251 / 0.14); --color-scrim: oklch(20% 0.05 251 / 0.82); --color-scrim-soft: oklch(20% 0.05 251 / 0.5);
   --font-display: "Newsreader Variable", Georgia, ui-serif, serif; --font-body: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   --display-weight: 500;
   --radius-card: 2px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.015em;
 }
+/* Responsive steps live here, unlayered, so they override the :root values above (base.css is imported into a lower cascade layer) */
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
