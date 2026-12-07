@@ -1,0 +1,88 @@
+/* Hallmark · shape: Long Document (ten chapters, order fixed by design.md) · genre: editorial · theme: brand (design.md, locked) · redesign: full
+ * paper: oklch(97.6% 0.006 240) · accent: oklch(52% 0.099 229) · display: Newsreader · body: Public Sans · hero: Poster · nav: running head (wordmark, chapter folios, print) · footer: colophon · signature: the scroll map of the official TransMilenio network
+ * axes: light/roman-serif/cool · posture: full palette (field navy, signal transit blue, evidence teal, seal gold) · contrast: pass · fold: pass · job: read · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the chapter sequence is fixed by design.md; varied each chapter's opening and surface (band, double rule, nothing) instead */
+/* Hallmark · dropped #simulator · 58 holds the hero to two actions, so its third link went; chapter 6 stays one click away in the running head */
+/* Hallmark · dropped chapter kickers ("Chapter 2 · Description of the problem" and kin) · 54 names them; the running head carries the chapter number */
+/* Hallmark · waive 8 · design.md lists ten chapters in a fixed order · the StoryMap sequence follows the policy brief argument, from problem to proposal to sources */
+/* Hallmark · dismissed kept · the chapter title ids (finance-title, evidence-title and kin) are still rendered, built by ChapterHeader from each section id */
+/* Hallmark · dismissed 28a · the Emery Go-Round photo sits in chapter 7, far below the fold; the hero photograph is the LCP and carries fetchpriority high */
+@import "tailwindcss";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/public-sans";
+@import "maplibre-gl/dist/maplibre-gl.css";
+@import "./styles/tokens.css";
+@import "./styles/base.css" layer(base);
+
+/* Tailwind utilities read the Hallmark tokens, so every colour and face resolves through :root */
+@theme inline reference {
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-paper-3: var(--color-paper-3);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-muted: var(--color-muted);
+  --color-rule: var(--color-rule);
+  --color-rule-strong: var(--color-rule-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-field: var(--color-field);
+  --color-field-2: var(--color-field-2);
+  --color-field-ink: var(--color-field-ink);
+  --color-field-muted: var(--color-field-muted);
+  --color-evidence: var(--color-evidence);
+  --color-evidence-soft: var(--color-evidence-soft);
+  --color-seal: var(--color-seal);
+  --color-seal-ink: var(--color-seal-ink);
+  --color-seal-soft: var(--color-seal-soft);
+  --color-hazard: var(--color-hazard);
+  --font-serif: var(--font-display);
+  --font-sans: var(--font-body);
+  --text-display: var(--text-display);
+  --text-display-s: var(--text-display-s);
+  --text-section: var(--text-section);
+  --text-title: var(--text-title);
+  --text-lead: var(--text-lead);
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  html { scroll-padding-top: var(--space-3xl); }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: var(--display-weight); color: inherit; }
+  h4 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  button { cursor: pointer; }
+  button:active { transform: translateY(1px); }
+  button:disabled, input:disabled { opacity: 0.55; cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+}
+
+@layer components {
+  /* Long-form reading text */
+  .prose-brief { font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.65; color: var(--color-ink); font-variation-settings: "opsz" 16; }
+  .prose-brief p { max-width: 62ch; }
+  .prose-brief p + p { margin-top: var(--space-md); }
+  .tabular { font-variant-numeric: tabular-nums; }
+  /* Grid items may shrink below their content width, so long citations wrap instead of widening a column */
+  .grid > * { min-width: 0; }
+  /* A rule that does more than rule: the editorial double rule opening some chapters */
+  .double-rule { border-top: 3px double var(--color-rule-strong); }
+  .link { color: var(--color-accent); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--color-accent) 35%, transparent); text-underline-offset: 0.18em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
+  .link:hover { text-decoration-color: var(--color-accent); }
+}
+
+input[type="range"] { accent-color: var(--color-accent); }
+
+/* MapLibre popups in house style */
+.maplibregl-popup-content { font-family: var(--font-body); font-size: var(--text-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); box-shadow: 0 2px 12px var(--color-shadow); color: var(--color-ink); }
+
+@media print {
+  @page { margin: 16mm; }
+  html { background: var(--color-paper); font-size: 11pt; }
+  .no-print { display: none !important; }
+  section { break-inside: auto; }
+  .print-static { position: static !important; height: auto !important; }
+  a { color: inherit; text-decoration: underline; }
+}
