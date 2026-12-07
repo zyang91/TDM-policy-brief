@@ -19,10 +19,10 @@ export default function App() {
       <Nav />
       <main id="main">
         <Hero />
-        <Finance />
         <Suspense fallback={<section id="fragmentation" className="min-h-screen border-t border-rule bg-white" aria-busy="true" />}>
           <StoryMap />
         </Suspense>
+        <Finance />
         <Evidence />
         <Partnership />
         <Simulator />

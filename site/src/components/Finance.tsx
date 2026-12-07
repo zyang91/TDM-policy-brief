@@ -77,35 +77,17 @@ const narrowLayout: FlowLayout = {
 export function Finance() {
   return (
     <Section id="finance">
-      {/* Statement: the brief's position, set once, large */}
-      <div className="mb-[var(--section-gap-s)] grid gap-8 lg:grid-cols-12">
-        <p className="font-serif text-[clamp(1.75rem,1.6vw+1.1rem,2.625rem)] leading-[1.2] font-normal tracking-[-0.01em] text-field lg:col-span-10">
-          Bogotá should integrate employer Transportation Demand Management programs with its public transportation network, through shared services,
-          shared governance, shared costs, and reinvestment in climate-resilient infrastructure.
-        </p>
-        <p className="text-[0.9375rem] text-muted lg:col-span-10">The policy brief’s central recommendation.</p>
-      </div>
-
-      <div className="double-rule pt-16">
+      <div className="finance-layout">
         <ChapterHeader
           id="finance"
           split
-          title="Why transportation finance matters"
+          title="Paying for Bogotá’s transit"
           lede="Transit connects residents to jobs with less carbon than cars. Its operating costs keep rising, budgets are tight, and climate hazards add new needs."
         />
 
-        <div className="prose-brief grid gap-12 text-[1.0625rem] lg:grid-cols-3 lg:gap-8">
-          <div>
-            <h3 className="text-title mb-4">Public transit and urban development</h3>
-            <p>
-              Public transportation gives residents, especially low-income residents, access to jobs, education and essential services while
-              reducing dependence on cars. For developing cities, it helps absorb rapid growth and narrows unequal access to opportunity.
-            </p>
-            <p>
-              Bogotá has invested heavily in TransMilenio, the Integrated Public Transportation System (SITP) and the Metro now under construction.
-              Keeping that network running means balancing affordable fares and service quality against growing operating costs and new projects.
-            </p>
-          </div>
+        <aside className="finance-fet">
+          <p className="finance-number">COP 3.13T</p>
+          <p className="finance-unit">2025 operating support</p>
           <div>
             <h3 className="text-title mb-4">The Fare Stabilization Fund</h3>
             <p>
@@ -115,17 +97,8 @@ export function Finance() {
               <Cite id="sdm2026a" loc="p. 19" />.
             </p>
           </div>
-          <div>
-            <h3 className="text-title mb-4">Climate-related risks</h3>
-            <p>
-              The city’s Climate Risk Assessment names flooding, landslides, torrential floods and urban heat islands among its major hazards{' '}
-              <Cite id="sda2023" />. Transit may need drainage, flood-resistant stations, safer pedestrian access and shaded stops: investments that
-              return little revenue, so new revenue sources could help pay for them.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-[var(--section-gap-s)]">
+        </aside>
+        <div className="finance-graphic">
           <Figure
             id="fig-financing"
             label="Figure 1"
@@ -151,6 +124,28 @@ export function Finance() {
               <FlowDiagram label="Financing flows today and under the proposal" nodes={flowNodes} edges={flowEdges} wide={wideLayout} narrow={narrowLayout} />
             </div>
           </Figure>
+        </div>
+
+        <div className="finance-context prose-brief">
+          <div>
+            <h3 className="text-title mb-4">Public transit and urban development</h3>
+            <p>
+              Public transportation gives residents, especially low-income residents, access to jobs, education and essential services while
+              reducing dependence on cars. For developing cities, it helps absorb rapid growth and narrows unequal access to opportunity.
+            </p>
+            <p>
+              Bogotá has invested heavily in TransMilenio, the Integrated Public Transportation System (SITP) and the Metro now under construction.
+              Keeping that network running means balancing affordable fares and service quality against growing operating costs and new projects.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-title mb-4">Climate-related risks</h3>
+            <p>
+              The city’s Climate Risk Assessment names flooding, landslides, torrential floods and urban heat islands among its major hazards{' '}
+              <Cite id="sda2023" />. Transit may need drainage, flood-resistant stations, safer pedestrian access and shaded stops: investments that
+              return little revenue, so new revenue sources could help pay for them.
+            </p>
+          </div>
         </div>
 
         {/* Targets: figures parted by hairlines */}

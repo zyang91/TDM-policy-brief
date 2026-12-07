@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 /**
  * A small node-and-arrow diagram in SVG.
@@ -71,6 +71,7 @@ export function FlowDiagram({
   breakpoint?: number
   label: string
 }) {
+  const markerId = useId()
   const ref = useRef<HTMLDivElement>(null)
   const [isNarrow, setIsNarrow] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
@@ -92,7 +93,7 @@ export function FlowDiagram({
       <svg viewBox={`0 0 ${L.width} ${L.height}`} className="block h-auto w-full max-w-full" role="group" aria-label={label} style={{ maxWidth: L.width * 1.25 }}>
         <defs>
           {(['existing', 'proposed'] as EdgeStatus[]).map((s) => (
-            <marker key={s} id={`arrow-${s}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <marker key={s} id={`${markerId}-arrow-${s}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0,1 L9,5 L0,9 z" fill={edgeColor[s]} />
             </marker>
           ))}
@@ -133,7 +134,7 @@ export function FlowDiagram({
                 stroke={edgeColor[e.status]}
                 strokeWidth={e.weight ?? 2}
                 strokeDasharray={e.status === 'proposed' ? '7 5' : undefined}
-                markerEnd={`url(#arrow-${e.status})`}
+                markerEnd={`url(#${markerId}-arrow-${e.status})`}
               />
               {e.label && !r.hideLabel && (
                 <text

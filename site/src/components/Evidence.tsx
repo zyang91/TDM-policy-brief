@@ -1,5 +1,4 @@
 import { matrixAssets, matrixHazards, tdmIndicators } from '../data/content'
-import { sourceById } from '../data/sources'
 import { ChapterHeader, Cite, Figure, Section, StatusTag } from './ui'
 import { FlowDiagram, type FlowEdge, type FlowLayout, type FlowNode } from './viz/FlowDiagram'
 
@@ -63,38 +62,36 @@ const researchNarrow: FlowLayout = {
 
 export function Evidence() {
   return (
-    <Section id="evidence" opening="double">
+    <Section id="evidence" className="evidence-chapter">
       <ChapterHeader
         id="evidence"
+        split
         title="Research and existing policy outcomes"
         lede="Research shows both the benefits and the limits of transit integration in Bogotá. Government reports document a growing employer program, focused on commuting behaviour rather than shared services or finance."
       />
 
-      <div className="space-y-[var(--section-gap-s)]">
+      <div className="evidence-layout">
         {/* Indicator panel: four separate measures, deliberately not on one scale */}
-        <section aria-labelledby="tdm-panel-title" className="border-t-2 border-ink pt-5">
+        <section aria-labelledby="tdm-panel-title" className="pims-ledger">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h3 id="tdm-panel-title" className="text-title">
               The employer mobility program today
             </h3>
             <StatusTag s="outcome" />
           </div>
-          <dl className="mt-6 grid grid-cols-2 lg:grid-cols-4">
-            {tdmIndicators.map((d, i) => (
-              <div
-                key={d.unit}
-                className={`flex flex-col border-rule py-4 ${i % 2 === 1 ? 'border-l pl-4 lg:pl-6' : 'pr-4 lg:pr-6'} ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l lg:pl-6' : ''}`}
-              >
+          <dl className="pims-measures">
+            {tdmIndicators.map((d) => (
+              <div key={d.unit}>
                 <dt className="order-2 mt-2 leading-snug font-semibold">{d.unit}</dt>
                 <dd className="order-1 m-0 font-serif text-[clamp(2.25rem,2.5vw+1rem,3.25rem)] leading-none font-medium text-field">{d.value}</dd>
                 <dd className="order-3 m-0 mt-1 text-[0.875rem] leading-snug text-muted">
-                  {d.period}, {sourceById[d.source].cite}
+                  {d.period}
                 </dd>
               </div>
             ))}
           </dl>
           <p className="mt-4 max-w-[68ch] text-[1.0625rem] leading-snug font-medium">
-            Participation is growing, but every measure counts plans, events or members. None counts shared routes, riders or money.
+            The reports count plans, events, attendees and network members. Shared routes and ridership would need separate tracking.
           </p>
           <details className="group mt-4 border-t border-rule pt-3 text-[0.9375rem] text-muted">
             <summary className="cursor-pointer font-medium text-ink hover:text-accent">Source and definitions</summary>
@@ -118,7 +115,7 @@ export function Evidence() {
           label="Figure 2"
           title="What the research attributes to each reform"
           desc="Diagram. The bus reform from traditional buses to the SITP, with fleet change and network integration measured together, is linked to a large joint improvement in air quality and health (minus 21 micrograms per cubic metre of pollution, plus 1.4 years of life expectancy), a limited gain in access to jobs, and a mixed change in access within a fare budget (up on the periphery and in the south, down overall). TransMilenio expansion is linked to most of the gain in access to jobs. The proposed employer-transit partnership is not connected to any outcome because its effects have not been estimated."
-          takeaway="The bus reform came with air-quality and health gains, while access to jobs improved mostly through TransMilenio expansion. The partnership’s effects are not yet known."
+          takeaway="The air-quality and health estimates cover the fleet and network changes together. TransMilenio expansion accounted for most of the improvement in job access."
           note={
             <>
               <p>
@@ -162,14 +159,14 @@ export function Evidence() {
           label="Figure 3"
           title="Climate hazards and the transit assets they put at risk"
           desc="Conceptual matrix of four hazards against four transit assets. Flooding: stations (flood-resistant stations) and drainage (drainage systems). Torrential floods: drainage (drainage systems). Landslides: pedestrian access (safer pedestrian access). Urban heat islands: waiting areas (heat-protected waiting areas)."
-          takeaway="Each hazard points to a specific asset and investment, which is where the proposed reinvestment would go first."
+          takeaway="The matrix links hazards to candidate adaptations. Site-specific exposure would determine investment priorities."
           note={
             <>
               <p>
                 Conceptual, not a risk score. Hazards: <Cite id="sda2023" paren={false} />, as cited in the brief (the page could not be reached during the
                 build). Investments: the brief. The brief lists hazards and investments separately; pairing them here is this site’s reading.
               </p>
-              <p>No geo-referenced hazard layer was verified, so the map in chapter 3 has no risk overlay.</p>
+              <p>The transit map uses network data. Local hazard exposure would require a verified geographic risk layer.</p>
             </>
           }
         >

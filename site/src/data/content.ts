@@ -17,8 +17,8 @@ export const statusLabel: Record<Status, string> = {
 
 export const chapters = [
   { id: 'introduction', n: 1, short: 'Introduction' },
-  { id: 'finance', n: 2, short: 'Why finance matters' },
-  { id: 'fragmentation', n: 3, short: 'A fragmented system' },
+  { id: 'fragmentation', n: 2, short: 'Bogotá transit map' },
+  { id: 'finance', n: 3, short: 'Transit finance' },
   { id: 'evidence', n: 4, short: 'Evidence' },
   { id: 'partnership', n: 5, short: 'The partnership' },
   { id: 'simulator', n: 6, short: 'Financing scenario' },
@@ -314,7 +314,7 @@ export const timeline = [
   },
 ]
 
-/* ---------- Chapter 3: reference points for employment clusters ----------
+/* ---------- Map chapter: reference points for employment clusters ----------
  * These are APPROXIMATE, hand-placed reference points for widely known
  * employment districts. They are not drawn from an employment dataset and
  * are flagged for review. They are used only to illustrate where feeder

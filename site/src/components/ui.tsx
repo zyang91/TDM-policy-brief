@@ -140,7 +140,7 @@ export function Figure({
 }) {
   return (
     <figure className="m-0 border-t-2 border-ink pt-5" aria-describedby={desc ? `${id}-desc` : undefined}>
-      <h3 className="text-title">
+      <h3 id={`${id}-title`} className="text-title">
         {label && <span className="font-sans text-[0.8em] font-semibold text-muted">{label}. </span>}
         {title}
       </h3>

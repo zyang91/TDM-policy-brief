@@ -1,10 +1,9 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
 import { useState } from 'react'
 import { stages } from '../data/content'
 import { ChapterHeader, Section, StatusTag } from './ui'
 
-/** Grid placement of the four stages so they read as a clockwise cycle: 1 → 2 ↓ 3 ← 4 ↑ 1 */
-const place = ['md:col-start-1 md:row-start-1', 'md:col-start-2 md:row-start-1', 'md:col-start-2 md:row-start-2', 'md:col-start-1 md:row-start-2']
+const stopNames = ['Shared services', 'Joint governance', 'Shared financing', 'Resilience investment']
+const connections = ['Align routes with stations', 'Agree who plans and operates', 'Pool eligible resources', 'Reinvest verified savings, if any']
 
 export function Partnership() {
   const [active, setActive] = useState(0)
@@ -40,46 +39,31 @@ export function Partnership() {
             <StatusTag s="proposed" className="bg-seal-soft" />
           </div>
 
-          {/* The cycle */}
-          <div className="relative">
-            <ol role="tablist" aria-label="Partnership stages" onKeyDown={onKey} className="grid gap-3 md:grid-cols-2 md:grid-rows-2 md:gap-x-16 md:gap-y-14">
-              {stages.map((st, i) => {
-                const on = i === active
-                return (
-                  <li key={st.key} role="presentation" className={`min-w-0 ${place[i]}`}>
-                    <button
-                      id={`stage-tab-${i}`}
-                      role="tab"
-                      type="button"
-                      aria-selected={on}
-                      aria-controls="stage-panel"
-                      tabIndex={on ? 0 : -1}
-                      onClick={() => setActive(i)}
-                      className={`flex h-full w-full items-start gap-4 rounded-[2px] border p-4 text-left transition-colors duration-200 md:min-h-36 ${
-                        on ? 'border-seal bg-seal text-field-2' : 'border-dashed border-field-ink/50 text-field-ink hover:border-field-ink hover:bg-field-2'
-                      }`}
-                    >
-                      <span className="font-serif text-[2rem] leading-none font-medium">{st.n}</span>
-                      <span className="min-w-0">
-                        <span className="block font-serif text-[1.25rem] leading-snug font-medium">{st.title}</span>
-                        <span className={`mt-1.5 block text-[0.875rem] leading-snug ${on ? 'text-field-2/85' : 'text-field-muted'}`}>{st.summary}</span>
-                      </span>
+          <div className="policy-network">
+            <div className="policy-origins" aria-label="Inputs to shared services">
+              <span>Employer TDM</span><span>Public transit</span>
+              <svg aria-hidden="true" width="214" height="37" viewBox="0 0 214 37">
+                <path d="M17 0V37M143 0V5Q143 17 131 17H29Q17 17 17 29" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </div>
+            <div className="policy-route">
+              <ol role="tablist" aria-orientation="vertical" aria-label="Partnership stages" onKeyDown={onKey}>
+                {stages.map((st, i) => (
+                  <li key={st.key} role="presentation">
+                    <button id={`stage-tab-${i}`} role="tab" type="button" aria-selected={i === active}
+                      aria-controls="stage-panel" tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)}>
+                      <span className="policy-stop">{st.n}</span>
+                      <span>{stopNames[i]}</span>
                     </button>
+                    <p>{connections[i]}</p>
                   </li>
-                )
-              })}
-            </ol>
-
-            {/* Connectors between the four boxes (wide screens) */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 hidden text-seal md:block">
-              <ArrowRight className="absolute top-[25%] left-1/2 size-7 -translate-x-1/2 -translate-y-1/2" />
-              <ArrowDown className="absolute top-1/2 left-3/4 size-7 -translate-x-1/2 -translate-y-1/2" />
-              <ArrowLeft className="absolute top-[75%] left-1/2 size-7 -translate-x-1/2 -translate-y-1/2" />
-              <ArrowUp className="absolute top-1/2 left-1/4 size-7 -translate-x-1/2 -translate-y-1/2 opacity-70" />
+                ))}
+              </ol>
+              <div className="policy-return" aria-hidden="true" />
             </div>
           </div>
           <figcaption className="mt-5 text-[1.0625rem] leading-snug font-medium text-field-ink">
-            Shared services come first; reinvestment at stage 4 can only feed back into the network if verified savings materialise.
+            The dashed line shows a possible return from resilience investment to the shared network, conditional on verified savings.
           </figcaption>
           <details className="group mt-4 border-t border-field-ink/25 pt-3 text-[0.9375rem] text-field-muted">
             <summary className="cursor-pointer font-medium text-field-ink hover:text-seal">Source and method</summary>
@@ -91,11 +75,12 @@ export function Partnership() {
         </div>
 
         {/* Detail panel */}
-        <div id="stage-panel" role="tabpanel" aria-labelledby={`stage-tab-${active}`} tabIndex={0} className="self-start bg-paper p-6 text-ink lg:col-span-5 md:p-8">
+        <div id="stage-panel" role="tabpanel" aria-labelledby={`stage-tab-${active}`} tabIndex={0} className="policy-detail self-start bg-paper p-6 text-ink lg:col-span-5 md:p-8">
           <p className="text-[0.875rem] text-muted">Stage {s.n}</p>
           <h4 className="mt-1 text-[1.5rem] leading-tight">{s.title}</h4>
+          <p className="mt-3 text-ink-2">{s.summary}</p>
           <ul className="mt-4 space-y-2 text-[0.9375rem] leading-snug">
-            {s.operations.slice(0, 3).map((o) => (
+            {s.operations.map((o) => (
               <li key={o} className="border-t border-rule pt-2 first:border-t-0 first:pt-0">
                 {o}
               </li>

@@ -12,6 +12,25 @@ import { ChapterHeader, Cite, DataLimitation, Section, SourceNote, StatusTag } f
 
 const BASE = import.meta.env.BASE_URL
 const STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
+const fallbackStyle: maplibregl.StyleSpecification = {
+  version: 8,
+  glyphs: 'https://basemaps.cartocdn.com/fonts/{fontstack}/{range}.pbf',
+  sources: {},
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#e1e9e7' } }],
+}
+
+async function loadBasemap(signal: AbortSignal): Promise<maplibregl.StyleSpecification> {
+  try {
+    const response = await fetch(STYLE, { signal: AbortSignal.any([signal, AbortSignal.timeout(4500)]) })
+    if (!response.ok) return fallbackStyle
+    const style: maplibregl.StyleSpecification = await response.json()
+    return style
+  } catch {
+    return fallbackStyle
+  }
+}
+
+const sceneNames = ['Corridors', 'Stations', 'SITP zones', 'Informal transit', 'Employment', 'Feeder pilot']
 
 type LayerKey = 'trunk' | 'stations' | 'sitp' | 'cable' | 'employment' | 'scenario'
 
@@ -42,12 +61,13 @@ function haversine(a: [number, number], b: [number, number]) {
 }
 
 export function StoryMap() {
+  const story = useRef<HTMLDivElement>(null)
   const mapEl = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [step, setStep] = useState(0)
-  const [visible, setVisible] = useState<Set<LayerKey>>(new Set(['trunk']))
+  const [layerOverride, setLayerOverride] = useState<{ step: number; layers: Set<LayerKey> }>()
   const [nearest, setNearest] = useState<{ cluster: string; station: string; km: number }[]>([])
   const reduce = useReducedMotion()
 
@@ -135,7 +155,7 @@ export function StoryMap() {
         body: (
           <>
             Dashed links join each employment district to its nearest trunk station (straight-line distance). They illustrate the kind of shared feeder
-            connection a pilot corridor would study. <strong>they are not existing or planned routes</strong>.
+            connection a pilot corridor would study. <strong>These are hypothetical links.</strong>
           </>
         ),
       },
@@ -143,35 +163,42 @@ export function StoryMap() {
     [],
   )
 
+  const visible = useMemo(
+    () => layerOverride?.step === step ? layerOverride.layers : new Set(steps[step].layers),
+    [layerOverride, step, steps],
+  )
+
   // Initialise map
   useEffect(() => {
-    if (!mapEl.current || map.current) return
-    let m: maplibregl.Map
-    try {
-      m = new maplibregl.Map({
+    const controller = new AbortController()
+    const { signal } = controller
+    const loadData = (name: string) =>
+      fetch(`${BASE}data/${name}.geojson`, { signal }).then((response) => {
+        if (!response.ok) throw new Error(`Could not load ${name}`)
+        return response.json()
+      })
+
+    void (async () => {
+      const [style, trunk, stations, cable, zones] = await Promise.all([
+        loadBasemap(signal),
+        loadData('transmilenio-troncales'),
+        loadData('transmilenio-estaciones'),
+        loadData('transmicable'),
+        loadData('sitp-zonas'),
+      ])
+      if (signal.aborted || !mapEl.current) return
+      const m = new maplibregl.Map({
         container: mapEl.current,
-        style: STYLE,
+        style,
         center: [-74.105, 4.64],
         zoom: 10.6,
         attributionControl: { compact: true },
         cooperativeGestures: true,
       })
-    } catch {
-      setFailed(true)
-      return
-    }
-    map.current = m
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
-    m.on('error', (e: maplibregl.ErrorEvent) => {
-      if (!m.isStyleLoaded() && String(e.error?.message ?? '').includes('style')) setFailed(true)
-    })
-
-    m.on('load', async () => {
-      const [trunk, stations, cable, zones] = await Promise.all(
-        ['transmilenio-troncales', 'transmilenio-estaciones', 'transmicable', 'sitp-zonas'].map((f) =>
-          fetch(`${BASE}data/${f}.geojson`).then((r) => r.json()),
-        ),
-      )
+      map.current = m
+      m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
+      if (!m.isStyleLoaded()) await m.once('style.load')
+      if (signal.aborted) return
 
       // Hypothetical links: nearest station to each employment point
       const stationPts: { name: string; c: [number, number] }[] = stations.features.map((f: { properties: { nom_est: string }; geometry: { coordinates: number[] } }) => ({
@@ -279,30 +306,64 @@ export function StoryMap() {
         m.on('mouseleave', id, () => (m.getCanvas().style.cursor = ''))
       }
       setReady(true)
+    })().catch(() => {
+      if (!signal.aborted) setFailed(true)
     })
     return () => {
-      m.remove()
+      controller.abort()
+      map.current?.remove()
       map.current = null
     }
   }, [])
 
   // Observe scroll steps
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>('[data-map-step]')
-    const obs = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setStep(Number((e.target as HTMLElement).dataset.mapStep))),
-      { rootMargin: '-45% 0px -45% 0px' },
-    )
-    els.forEach((el) => obs.observe(el))
-    return () => obs.disconnect()
+    const els = Array.from(story.current?.querySelectorAll<HTMLElement>('[data-map-step]') ?? [])
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const line = window.innerHeight * (window.innerWidth < 900 ? 0.69 : 0.54)
+        const active = els.findIndex((el) => {
+          const { top, bottom } = el.getBoundingClientRect()
+          return top <= line && bottom > line
+        })
+        if (active !== -1) {
+          setStep(active)
+          setLayerOverride((current) => current?.step === active ? current : undefined)
+        }
+      })
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
   }, [])
+
+  const goToScene = (i: number) => {
+    const panel = story.current?.querySelector<HTMLElement>(`[data-map-step="${i}"]`)
+    if (!panel) return
+    setStep(i)
+    setLayerOverride(undefined)
+    const stage = story.current?.querySelector<HTMLElement>('.map-stage')
+    const offset = window.innerWidth < 900 && stage ? 68 + stage.offsetHeight : window.innerHeight * 0.27
+    window.scrollTo({
+      top: window.scrollY + panel.getBoundingClientRect().top - offset,
+      behavior: 'instant',
+    })
+  }
 
   // Apply step → visible layers and camera
   useEffect(() => {
-    setVisible(new Set(steps[step].layers))
     const m = map.current
     if (!m || !ready) return
-    const v = steps[step].view
+    const scene = steps[step].view
+    const v = { ...scene, zoom: scene.zoom - (m.getContainer().clientWidth < 600 ? 0.8 : 0), offset: [m.getContainer().clientWidth >= 900 ? 145 : 0, 0] as [number, number] }
+    m.stop()
     if (reduce) m.jumpTo(v)
     else m.flyTo({ ...v, duration: 1600, essential: false })
   }, [step, ready, reduce, steps])
@@ -324,16 +385,15 @@ export function StoryMap() {
     )
   }, [visible, ready])
 
-  const toggle = (k: LayerKey) =>
-    setVisible((prev) => {
-      const n = new Set(prev)
-      if (n.has(k)) n.delete(k)
-      else n.add(k)
-      return n
-    })
+  const toggle = (k: LayerKey) => {
+    const layers = new Set(visible)
+    if (layers.has(k)) layers.delete(k)
+    else layers.add(k)
+    setLayerOverride({ step, layers })
+  }
 
   return (
-    <Section id="fragmentation" surface="well">
+    <Section id="fragmentation" surface="well" className="atlas-chapter">
       <ChapterHeader
         id="fragmentation"
         split
@@ -341,24 +401,21 @@ export function StoryMap() {
         lede="Formal BRT and zonal buses, informal minibuses and collective taxis, and employer-operated shuttles each plan, operate and finance their services separately."
       />
 
-      <div className="relative grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        {/* Sticky map (right on desktop, top on mobile) */}
-        <div className="print-static sticky top-16 z-10 order-first h-[46vh] lg:order-last lg:h-[calc(100vh-6rem)]">
-          <div className="relative h-full overflow-hidden border border-rule bg-paper-3">
-            <div className="absolute inset-0">
+      <div className="map-story" ref={story}>
+        <div className="map-stage print-static" data-ready={ready}>
+          <div className="map-viewport">
             <div
               ref={mapEl}
-              className="h-full w-full"
+              className="absolute inset-0"
               role="region"
               aria-label="Interactive map of Bogotá showing TransMilenio corridors, stations, SITP zones and, in later steps, approximate employment districts and hypothetical feeder links. The text alongside describes each view."
             />
-            </div>
             {failed && (
               <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted">
-                The interactive basemap could not load. All information in this chapter is described in the text.
+                The interactive transit map could not load. All information in this chapter is described in the text.
               </div>
             )}
-            <details open={typeof window === 'undefined' || window.innerWidth >= 768} className="no-print group absolute top-2 left-2 max-w-[calc(100%-4rem)] bg-paper/95 p-3 text-[0.8125rem] shadow-[0_1px_2px_var(--color-shadow)] md:max-w-xs">
+            <details className="map-layers no-print">
               <summary className="cursor-pointer text-[0.875rem] font-semibold text-ink select-none">Map layers</summary>
               <ul className="mt-2 space-y-1.5">
                 {(Object.keys(layerMeta) as LayerKey[]).map((k) => (
@@ -375,53 +432,59 @@ export function StoryMap() {
                 ))}
               </ul>
             </details>
+            {ready && <div className="map-key" aria-label="Visible map layers">
+              {[...visible].map((k) => <span key={k}><i aria-hidden className={layerMeta[k].swatch} />{layerMeta[k].label}</span>)}
+            </div>}
           </div>
+          <nav className="map-scenes no-print" aria-label="Map scenes">
+            {sceneNames.map((name, i) => (
+              <button key={name} type="button" data-map-view={i} aria-current={step === i ? 'step' : undefined} onClick={() => goToScene(i)}>
+                {name}
+              </button>
+            ))}
+          </nav>
         </div>
 
-        {/* Scrolling narrative */}
-        <ol className="relative z-20 space-y-[45vh] pt-4 pb-[30vh] lg:space-y-[55vh] lg:pt-[20vh]">
+        <ol className="map-panels">
           {steps.map((s, i) => (
             <li
               key={s.title}
               data-map-step={i}
               aria-current={step === i ? 'step' : undefined}
-              className={`border bg-paper p-6 transition-colors duration-200 md:p-8 ${step === i ? 'border-ink' : 'border-rule'}`}
             >
-              <div className="flex items-center gap-3">
-                <span className="tabular text-sm text-muted">
-                  {i + 1}/{steps.length}
-                </span>
-                <StatusTag s={s.tag} />
-              </div>
+              <StatusTag s={s.tag} />
               <h3 className="text-title mt-3">{s.title}</h3>
               <div className="mt-3 font-serif text-[1.07rem] leading-relaxed">{s.body}</div>
               {i === steps.length - 1 && nearest.length > 0 && (
-                <table className="mt-4 w-full text-left text-sm">
-                  <caption className="sr-only">Nearest TransMilenio trunk station to each approximate employment district</caption>
-                  <thead className="text-xs text-muted">
-                    <tr>
-                      <th className="py-1 font-semibold">Employment district</th>
-                      <th className="py-1 font-semibold">Nearest station</th>
-                      <th className="py-1 text-right font-semibold">km</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {nearest.map((n) => (
-                      <tr key={n.cluster} className="border-t border-rule">
-                        <td className="py-1.5 pr-2">{n.cluster}</td>
-                        <td className="py-1.5 pr-2">{n.station}</td>
-                        <td className="tabular py-1.5 text-right">{n.km.toFixed(1)}</td>
+                <details className="mt-4 border-t border-rule pt-2">
+                  <summary className="cursor-pointer text-sm font-semibold">Straight-line distances to stations</summary>
+                  <table className="mt-2 w-full text-left text-sm">
+                    <caption className="sr-only">Nearest TransMilenio trunk station to each approximate employment district</caption>
+                    <thead className="text-xs text-muted">
+                      <tr>
+                        <th className="py-1 font-semibold">Employment district</th>
+                        <th className="py-1 font-semibold">Nearest station</th>
+                        <th className="py-1 text-right font-semibold">km</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {nearest.map((n) => (
+                        <tr key={n.cluster} className="border-t border-rule">
+                          <td className="py-1.5 pr-2">{n.cluster}</td>
+                          <td className="py-1.5 pr-2">{n.station}</td>
+                          <td className="tabular py-1.5 text-right">{n.km.toFixed(1)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </details>
               )}
             </li>
           ))}
         </ol>
       </div>
 
-      <div className="max-w-3xl">
+      <div className="map-notes">
         <SourceNote title="Map data, definitions and limitations">
           <p>
             <strong>Formal transit</strong> (solid lines, points and shaded zones): TransMilenio S.A. open data: trunk alignments (22 features), trunk
