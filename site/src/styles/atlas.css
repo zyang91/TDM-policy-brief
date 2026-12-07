@@ -153,7 +153,7 @@
 .policy-origins { position: relative; display: grid; color: var(--color-field-ink); font-size: 0.83rem; grid-template-columns: 106px 100px; width: max-content; gap: 20px; padding-bottom: 36px; }
 .policy-origins span { border: 0; }
 .policy-origins svg { position: absolute; bottom: 0; left: 0; color: var(--color-seal); }
-.policy-route { padding-right: 0; }
+.policy-route { position: relative; }
 .policy-route ol { position: relative; display: grid; gap: 7px; }
 .policy-route ol::before {
   position: absolute;
